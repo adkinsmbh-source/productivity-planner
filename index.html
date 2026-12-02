@@ -81,7 +81,7 @@ h3{font-size:18px}
 .detail label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
 input[type=text],select,textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%;font-size:15px}
 textarea{resize:vertical;min-height:70px}
-.slots{display:flex;flex-direction:column;gap:2px}
+.mplan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:760px){.mplan{grid-template-columns:1fr}}.gcrow{display:flex;gap:10px;align-items:center;padding:8px 4px;border-radius:10px;cursor:pointer}.gcrow:hover{background:var(--accent-soft)}.gcrow input{width:auto;flex:none}.mc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.mc-h{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}.mc-d{aspect-ratio:1;min-height:44px;border:1px solid transparent;background:transparent;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 15px var(--body);color:var(--ink);cursor:pointer}.mc-d:hover{background:var(--accent-soft)}.mc-d.today{border-color:var(--accent)}.mc-d.sel{background:var(--accent);color:#fff}.mc-dots{display:flex;gap:3px;height:6px}.mc-dots i,.sub i.lg{display:inline-block;width:6px;height:6px;border-radius:50%}i.ev{background:var(--accent)}i.tk{background:#C98B6B}.mc-d.sel i.ev,.mc-d.sel i.tk{background:#fff}.dowbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font:500 13px var(--body);color:var(--ink);cursor:pointer}.dowbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}.nextup{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border:1px solid #B9CDBB;border-radius:14px;padding:12px 14px}.nextup .nutext{font-size:16px}.nextup.done .nutext{color:var(--muted);text-decoration:line-through}.nextup .check{flex:none}.tt2 .topthree{padding:12px 12px}.tt2 .topthree .task{padding-left:6px;padding-right:6px}.tt2 .task-main{flex:1;min-width:0;gap:10px}.tt2 .task-main .title{text-align:left;flex:1;min-width:0}.tt2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:8px}.tt2 .topthree{margin-bottom:0}@media(max-width:760px){.tt2{grid-template-columns:minmax(0,1fr)}}.slots{display:flex;flex-direction:column;gap:2px}
 .slot-empty{border:1.5px dashed var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:14px;margin:6px 0}
 .add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .add input{flex:1;min-width:180px}
@@ -216,8 +216,8 @@ input[type=text],select,textarea,input[type=time]{background:#fff}
 .ideabox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
 details.area{border-top:1px solid var(--line)}
 .sec.over,.sday.over,.pool.over{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft)}
-.spread2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
-.spread2>.pg{padding:24px 28px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.spread2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.spread2>.pg{padding:24px 24px;display:flex;flex-direction:column;gap:22px;min-width:0}
 .spread2>.pg+.pg{border-left:1px solid var(--line);background:#FDFCF9}
 @media (max-width:760px){.spread2{grid-template-columns:minmax(0,1fr)}.spread2>.pg+.pg{border-left:0;border-top:1px solid var(--line)}}
 .fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
@@ -404,12 +404,15 @@ function seed(){
     focusAreas:['rest'],
     reflect:{},
     flow:{energy:[0,1,1,0,0,0],mind:[0,1,0,0,0,0],move:[0,0,0,0,1,0],nourish:[0,0,1,0,1,0],connect:[0,0,0,0,1,0],rest:[0,0,0,0,0,1]},
-    challenge:(function(){var c=mkChallenge();c.log[WEEK]={0:1,4:1};return c;})()
+    challenge:(function(){var c=mkChallenge();c.log[WEEK]={0:1,4:1};return c;})(),
+    ncWeek:(function(){var o={};o[addDays(WEEK,-14)]={nourish:['Slow Sunday breakfast','Dinner with the girls','A long bath'],connect:['Called Mom','Coffee with Sam','']};o[addDays(WEEK,-7)]={nourish:['A walk at sunset','Soup I made from scratch',''],connect:['Neighbor stopped to chat','Kind note from a coworker','']};return o;})(),
+    big3:(function(){var o={};o[WEEK]={t:['Finish the budget','Plan the girls\u2019 sleepover','Book the dentist'],d:[true,false,false],wt:['Ship the Q1 plan','',''],wd:[false,false,false]};return o;})(),
+    rejuv:(function(){var o={};o[WEEK]=['Walk 30 minutes a day','Dinner out with friends','In bed by 10pm'];return o;})()
   };
 }
 var state;
 function freshSeed(){
-  var f=seed();f.tasks=[];f.habits=[];f.energyLog={};f.dayNotes={};f.checkin={};f.fired={};f.reflect={};f.focusAreas=[];f.weekNotes={};
+  var f=seed();f.remind={startOn:true,start:'07:30',wrapOn:true,wrap:'20:30'};f.tasks=[];f.habits=[];f.energyLog={};f.dayNotes={};f.checkin={};f.fired={};f.reflect={};f.focusAreas=[];f.weekNotes={};f.big3={};f.rejuv={};f.ncWeek={};f.ncDay={};
   f.challenge=mkChallenge();return f;
 }
 function migrate(s){
@@ -419,6 +422,7 @@ function migrate(s){
     s.week=WEEK;s.weekSel=TODAY;s.open=null;
   }
   if(!Array.isArray(s.tags))s.tags=[];
+  if(!s.remind)s.remind={startOn:true,start:'07:30',wrapOn:true,wrap:'20:30'};
   if(!s.challenge||s.challenge.month!==TODAY.slice(0,7))s.challenge=mkChallenge();
   return s;
 }
@@ -448,24 +452,47 @@ function checkSvg(){
   s.setAttribute('viewBox','0 0 16 16');s.setAttribute('fill','none');s.setAttribute('stroke-width','2.4');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');
   var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M3.2 8.6l3.3 3.3L12.8 4.6');s.appendChild(p);return s;
 }
+function repeatDaysOf(t){
+  if(t.repeat==='daily')return [true,true,true,true,true,true,true];
+  if(t.repeat==='weekdays')return [true,true,true,true,true,false,false];
+  if(t.repeat==='days'){var d=t.repeatDays||[];return [0,1,2,3,4,5,6].map(function(i){return !!d[i];});}
+  return null;
+}
+function repeatLabel(t){
+  if(t.repeat==='weekly')return 'weekly';
+  if(t.repeat==='daily')return 'daily';
+  if(t.repeat==='weekdays')return 'weekdays';
+  if(t.repeat==='days'){var on=(t.repeatDays||[]).map(function(v,i){return v?DOW[i]:null;}).filter(Boolean);return on.length?on.join(', '):'pick days';}
+  return '';
+}
+function repeatNext(t){
+  var days=repeatDaysOf(t);if(!days||!days.some(Boolean))return null;
+  var base=(t.day&&t.day>TODAY)?t.day:TODAY;
+  for(var i=1;i<=7;i++){var d=addDays(base,i);if(days[(parse(d).getDay()+6)%7])return d;}
+  return null;
+}
 function toggleTask(id,el){
   var t=byId(id);if(!t)return;
   t.done=!t.done;t.doneAt=t.done?TODAY:null;
   if(el){var row=el.closest('.task,.mini');if(row)row.classList.toggle('done',t.done);}
-  if(t.done&&t.repeat==='weekly'&&!t.spawned){
-    t.spawned=true;
+  if(t.done&&t.repeat&&!t.spawned){
     var c=Object.assign({},t,{id:nid(),done:false,doneAt:null,focus:false,rolled:false,spawned:false});
-    if(t.day){c.day=addDays(t.day,7);}else{c.day=null;c.showFrom=addDays(WEEK,7);}
-    state.tasks.push(c);
-    toast('Back next week: '+t.title);
+    if(t.repeat==='weekly'){
+      if(t.day){c.day=addDays(t.day,7);}else{c.day=null;c.showFrom=addDays(WEEK,7);}
+      t.spawned=true;state.tasks.push(c);toast('Back next week: '+t.title);
+    }else{
+      var nd=repeatNext(t);
+      if(nd){c.day=nd;t.spawned=true;state.tasks.push(c);toast('Back '+(nd===addDays(TODAY,1)?'tomorrow':'on '+DAYNAMES[parse(nd).getDay()])+': '+t.title);}
+      else toast('Pick which days this repeats on.');
+    }
   }
   save();setTimeout(render,t.done?380:120);
 }
+function focusCount(scope){return state.tasks.filter(function(x){return x.focus&&x.day===TODAY&&!x.done&&x.scope===scope;}).length;}
 function toggleFocus(id){
   var t=byId(id);if(!t)return;
   if(!t.focus){
-    var n=state.tasks.filter(function(x){return x.focus&&x.day===TODAY&&!x.done;}).length;
-    if(n>=3){toast('Three is plenty. Unstar one in Top three first.');return;}
+    if(focusCount(t.scope)>=3){toast('Three is plenty for '+(t.scope==='work'?'work':'home')+'. Unstar one in Top three first.');return;}
     t.focus=true;if(t.day!==TODAY)t.day=TODAY;
   }else{t.focus=false;}
   save();render();
@@ -500,19 +527,26 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.class
 
 /* morning ritual */
 function wkStore(){
-  if(!state.big3){state.big3={};state.big3[WEEK]={t:['Finish the budget','Plan the girls’ sleepover','Book the dentist'],d:[true,false,false]};state.rejuv={};state.rejuv[WEEK]=['Walk 30 minutes a day','Dinner out with friends','In bed by 10pm'];}
+  if(!state.big3){state.big3={};state.rejuv={};}
   state.rejuv=state.rejuv||{};
 }
 function big3Of(ws){wkStore();state.big3[ws]=state.big3[ws]||{t:['','',''],d:[false,false,false]};return state.big3[ws];}
 function rejuvOf(ws){wkStore();state.rejuv[ws]=state.rejuv[ws]||['','',''];return state.rejuv[ws];}
 function big3Editor(ws,withChecks){
   var b=big3Of(ws);
-  return h('div',{class:'stack',style:'gap:8px'},[0,1,2].map(function(i){
-    var inp=h('input',{type:'text','aria-label':'Top Three number '+(i+1),placeholder:'Objective '+(i+1),value:b.t[i]||'',oninput:function(e){b.t[i]=e.target.value;save();}});
-    return h('div',{class:'row nowrap habit'+(b.d[i]?' done':''),style:'gap:10px;padding:0;border:0;align-items:center'},
-      withChecks?h('button',{class:'check',role:'checkbox','aria-checked':String(!!b.d[i]),'aria-label':'Done: '+(b.t[i]||'objective '+(i+1)),onclick:function(e){b.d[i]=!b.d[i];save();render();}},checkSvg()):h('span',{class:'sub',style:'width:14px'},String(i+1)),
-      inp);
-  }));
+  b.wt=b.wt||['','',''];b.wd=b.wd||[false,false,false];
+  function col(tk,dk,nm){
+    return h('div',{class:'stack',style:'gap:8px;min-width:0'},[0,1,2].map(function(i){
+      var inp=h('input',{type:'text','aria-label':(nm?nm+' ':'')+'Top Three number '+(i+1),placeholder:'Objective '+(i+1),value:b[tk][i]||'',oninput:function(e){b[tk][i]=e.target.value;save();}});
+      return h('div',{class:'row nowrap habit'+(b[dk][i]?' done':''),style:'gap:10px;padding:0;border:0;align-items:center'},
+        withChecks?h('button',{class:'check',role:'checkbox','aria-checked':String(!!b[dk][i]),'aria-label':'Done: '+(b[tk][i]||'objective '+(i+1)),onclick:function(e){b[dk][i]=!b[dk][i];save();render();}},checkSvg()):h('span',{class:'sub',style:'width:14px'},String(i+1)),
+        inp);
+    }));
+  }
+  var both=state.scope==='all';
+  function lbl(t){return h('div',{class:'focuslbl',style:'margin-bottom:8px;font-size:11.5px'},t);}
+  if(both)return h('div',{class:'tt2'},h('div',{},lbl('Home'),col('t','d','Home')),h('div',{},lbl('Work'),col('wt','wd','Work')));
+  return state.scope==='work'?col('wt','wd','Work'):col('t','d','Home');
 }
 function rejuvEditor(ws){
   var r=rejuvOf(ws);
@@ -525,7 +559,7 @@ function planData(){
   return state.checkin[TODAY];
 }
 var PLAN_PH={energy:'How will you work with your energy today?',mind:'What will you do for your mind today?',move:'What movement would feel good?',nourish:'How will you nourish yourself?',connect:'Who will you connect with today?',rest:'How will you rest today?'};
-function planField(k){
+function planField(k,redraw){
   var c=planData(),a=areaOf(k),label=a.long;
   var inp=h('input',{type:'text','aria-label':label,placeholder:PLAN_PH[k]||'What is your plan?',value:c[k]||'',oninput:function(e){c[k]=e.target.value;save();}});
   var own=(k==='move'||k==='rest')?rejuvOf(WEEK).filter(function(x){return x.trim();}).concat(state.ideas[k]):a.ideas.map(function(i){return i.name;});
@@ -534,17 +568,17 @@ function planField(k){
     state.ideasOpen=state.ideasOpen||{};
     var op=!!state.ideasOpen[k];
     return h('div',{class:'stack',style:'gap:8px'},
-      h('button',{type:'button',class:'linkbtn','aria-expanded':String(op),style:'align-self:flex-start;text-decoration:none',onclick:function(){state.ideasOpen[k]=!op;save();render();}},(op?'▾ ':'▸ ')+'Ideas'),
+      h('button',{type:'button',class:'linkbtn','aria-expanded':String(op),style:'align-self:flex-start;text-decoration:none',onclick:function(){state.ideasOpen[k]=!op;save();(redraw||render)();}},(op?'▾ ':'▸ ')+'Ideas'),
       op?h('div',{class:'chips'},chips):null);
   })():null);
 }
-function planBlock(){
+function planBlock(redraw){
   var c=planData();
   var it=h('input',{type:'text','aria-label':'Intention for today',placeholder:'One line: how do you want today to feel?',value:c.intention||'',oninput:function(e){c.intention=e.target.value;save();}});
   var fa=(state.focusAreas||[]);
   return h('div',{class:'stack',style:'gap:14px'},
     h('div',{class:'stack',style:'gap:8px'},h('span',{class:'flabel'},'Intention for today'),it),
-    fa.length?fa.map(planField):h('p',{class:'sub',style:'margin:0'},'Choose a focus for the week on the Week tab and its plan will show up here.'));
+    fa.length?fa.map(function(k){return planField(k,redraw);}):h('p',{class:'sub',style:'margin:0'},'Choose a focus for the week on the Week tab and its plan will show up here.'));
 }
 function checkinCard(){return h('div',{class:'card',style:'padding:18px'},h('h2',{style:'margin-bottom:12px'},'Today’s check-in'),planBlock());}
 function collapsible(key,title,summary,node){
@@ -556,10 +590,17 @@ function collapsible(key,title,summary,node){
 }
 function checkinSummary(){var c=planData();var bits=[];if(c.intention)bits.push(c.intention);(state.focusAreas||[]).forEach(function(k){if(c[k])bits.push(areaOf(k).n+': '+c[k]);});return bits.length?bits.join(' · '):'Not filled in yet';}
 function checkinCard(){return h('div',{class:'card',style:'padding:18px'},planBlock());}
+function nextUpCard(){
+  var c=planData();if(!(c.next&&c.next.trim()))return null;
+  return h('div',{class:'nextup'+(c.nextDone?' done':'')},
+    h('button',{class:'check',role:'checkbox','aria-checked':String(!!c.nextDone),'aria-label':'Done: '+c.next,onclick:function(){c.nextDone=!c.nextDone;save();render();}},checkSvg()),
+    h('div',{style:'flex:1;min-width:0'},h('div',{class:'focuslbl',style:'font-size:11px'},'Next up'),h('div',{class:'nutext'},c.next)),
+    c.nextDone?null:h('button',{class:'linkbtn',style:'font-weight:600;color:var(--accent)',onclick:function(){tinyStart({title:c.next});}},'Start tiny \u00b7 2 min'));
+}
 function morningRitual(){
-  var step=0;
+  var step=0,newScope='home';
   function draw(){
-    var dots=h('div',{class:'steps'},[0,1,2,3].map(function(i){return h('span',{class:i<=step?'on':''});}));
+    var dots=h('div',{class:'steps'},[0,1,2].map(function(i){return h('span',{class:i<=step?'on':''});}));
     var body;
     if(step===0){
       body=h('div',{class:'stack'},
@@ -567,29 +608,39 @@ function morningRitual(){
         h('p',{class:'sub'},'No wrong answer. Low energy gets a gentler day.'),
         h('div',{class:'energy lg'},ENERGY.map(function(l,i){return h('button',{'aria-pressed':String(todayEnergy()===i+1),onclick:function(){state.energyLog[TODAY]=i+1;state.showAll=false;save();step=1;draw();}},h('span',{class:'en'},String(i+1)),h('span',{class:'el'},l));})));
     }else if(step===1){
-      body=h('div',{class:'stack'},h('h2',{},'A gentle plan for today'),h('p',{class:'sub'},'Optional. Tap an idea or type your own.'),planBlock(),h('div',{class:'row spread'},h('button',{class:'btn ghost',onclick:function(){step=0;draw();}},'Back'),h('button',{class:'btn primary',onclick:function(){step=2;draw();}},'Next')));
-    }else if(step===2){
+      var c=planData();
+      var nxt=h('input',{type:'text','aria-label':'The very next thing',placeholder:'e.g. Put on shoes and step outside',value:c.next||'',oninput:function(e){c.next=e.target.value;c.nextDone=false;save();}});
+      body=h('div',{class:'stack'},h('h2',{},'What matters today'),h('p',{class:'sub'},'Optional. Tap an idea or type your own.'),planBlock(draw),
+        h('div',{class:'stack',style:'gap:8px'},h('span',{class:'flabel'},'The very next thing'),h('p',{class:'sub',style:'margin:0'},'Make it small enough to start in two minutes. It will wait for you on Today.'),nxt),
+        h('div',{class:'row spread'},h('button',{class:'btn ghost',onclick:function(){step=0;draw();}},'Back'),h('button',{class:'btn primary',onclick:function(){step=2;draw();}},'Next')));
+    }else{
       var max=isGentle()?1:3;
-      var cands=state.tasks.filter(function(t){return !t.done&&(t.day===TODAY||t.day===null)&&(!t.showFrom||t.showFrom<=TODAY);});
+      var cands=state.tasks.filter(function(t){return !t.done&&(t.day===TODAY||t.day===null)&&(!t.showFrom||t.showFrom<=TODAY)&&(state.scope==='all'||t.scope===state.scope);});
+      var inp=h('input',{type:'text','aria-label':'Add a task for today',placeholder:'Add a task for today'});
+      function addNow(){
+        var v=inp.value.trim();if(!v)return;
+        var sc=state.scope==='all'?newScope:state.scope;
+        addTask(v,TODAY,sc);
+        var t=state.tasks[state.tasks.length-1];
+        if(focusCount(sc)<max){t.focus=true;}else toast('Added. Your top '+(max===1?'one':'three')+' for '+sc+' is full, so it is on your list.');
+        save();draw();
+      }
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addNow();}});
       body=h('div',{class:'stack'},
         h('h2',{},max===1?'Pick one thing for today':'Pick up to three to focus on'),
-        h('div',{},cands.map(function(t){
+        state.scope==='all'?h('p',{class:'sub',style:'margin:0'},'Up to '+max+' for home and '+max+' for work.'):null,
+        cands.length?h('div',{},cands.map(function(t){
           return h('button',{class:'pick','aria-pressed':String(t.focus&&t.day===TODAY),onclick:function(){
             if(t.focus){t.focus=false;}
-            else{var n=state.tasks.filter(function(x){return x.focus&&x.day===TODAY&&!x.done;}).length;if(n>=max){toast('That is enough for today.');return;}t.focus=true;t.day=TODAY;}
+            else{if(focusCount(t.scope)>=max){toast('That is enough for today.');return;}t.focus=true;t.day=TODAY;}
             save();draw();}},
             h('span',{},t.title),h('span',{class:'dot '+t.scope}));
-        })),
-        h('div',{class:'row spread'},h('button',{class:'btn ghost',onclick:function(){step=1;draw();}},'Back'),h('button',{class:'btn primary',onclick:function(){step=3;draw();}},'Next')));
-    }else{
-      var fa=state.focusAreas.map(areaName);
-      var inp=h('input',{type:'text',id:'tiny',placeholder:'e.g. Put on shoes and step outside'});
-      body=h('div',{class:'stack'},
-        h('h2',{},'One small step'),
-        h('p',{class:'sub'},fa.length?'Your focus this week: '+fa.join(' and ')+'. What is the smallest step toward it today?':'What is the smallest step you could take today?'),
-        h('label',{for:'tiny',class:'sub'},'Optional. This becomes a task for today.'),inp,
-        h('div',{class:'row spread'},h('button',{class:'btn ghost',onclick:function(){step=2;draw();}},'Back'),
-          h('button',{class:'btn primary',onclick:function(){if(inp.value.trim()){addTask(inp.value,TODAY);}state.view='today';closeModal();}},'Start my day')));
+        })):h('p',{class:'sub',style:'margin:0'},'No tasks yet. Add your first one below.'),
+        h('div',{class:'row nowrap',style:'gap:8px'},inp,
+          state.scope==='all'?h('div',{class:'seg',role:'group','aria-label':'Home or work'},[['home','Home'],['work','Work']].map(function(p){return h('button',{'aria-pressed':String(newScope===p[0]),onclick:function(){newScope=p[0];draw();}},p[1]);})):null,
+          h('button',{class:'btn',onclick:addNow},'Add')),
+        h('div',{class:'row spread'},h('button',{class:'btn ghost',onclick:function(){step=1;draw();}},'Back'),
+          h('button',{class:'btn primary',onclick:function(){state.view='today';closeModal();}},'Start my day')));
     }
     openModal(h('div',{},dots,body));
   }
@@ -676,7 +727,7 @@ function taskRow(t){
     h('button',{class:'title','aria-expanded':'false',onclick:function(){state.open=t.id;render();setTimeout(function(){var el=document.querySelector('.title-edit');if(el){el.focus();var n=el.value.length;el.setSelectionRange(n,n);}},0);}},
       t.title,
       t.rolled&&!t.done?h('span',{class:'chip'},'from yesterday'):null,
-      t.repeat?h('span',{class:'chip'},'weekly'):null),
+      t.repeat?h('span',{class:'chip'},repeatLabel(t)):null),
     tagRight(t),
     t.day===TODAY?h('button',{class:'star'+(t.focus?' on':''),'aria-label':t.focus?'Remove from Top three':'Add to Top three',title:t.focus?'Remove from Top three':'Add to Top three',onclick:function(){toggleFocus(t.id);}},starIcon(!!t.focus)):null);
   var kids=[main];
@@ -690,7 +741,9 @@ function taskRow(t){
       h('label',{},'When',h('select',{onchange:function(e){var v=e.target.value;t.day=v==='week'?null:v;if(t.day!==TODAY)t.focus=false;save();render();}},
         [h('option',{value:'week',selected:t.day===null},'Anytime this week')].concat(WD.map(function(d,i){return h('option',{value:d,selected:t.day===d},DAYNAMES[parse(d).getDay()]+' '+parse(d).getDate()+(d===TODAY?' (today)':''));})),
         (t.day&&WD.indexOf(t.day)<0)?h('option',{value:t.day,selected:true},shortDate(t.day)):null)),
-      h('label',{},'Repeat',h('select',{onchange:function(e){t.repeat=e.target.value;t.spawned=false;save();render();}},h('option',{value:'',selected:!t.repeat},'Does not repeat'),h('option',{value:'weekly',selected:t.repeat==='weekly'},'Every week'))),
+      h('label',{},'Repeat',h('select',{onchange:function(e){t.repeat=e.target.value;t.spawned=false;if(t.repeat==='days'&&!(t.repeatDays||[]).some(Boolean)){var di=(parse(t.day||TODAY).getDay()+6)%7;t.repeatDays=[0,1,2,3,4,5,6].map(function(i){return i===di;});}save();render();}},
+        [['','Does not repeat'],['daily','Every day'],['weekdays','Weekdays'],['days','Certain days\u2026'],['weekly','Every week']].map(function(o){return h('option',{value:o[0],selected:(t.repeat||'')===o[0]},o[1]);}))),
+      t.repeat==='days'?h('div',{class:'stack',style:'gap:6px;grid-column:1/-1'},h('span',{class:'sub'},'Repeats on'),h('div',{class:'row',style:'gap:6px'},DOW.map(function(dn,i){var on=!!(t.repeatDays||[])[i];return h('button',{type:'button',class:'dowbtn'+(on?' on':''),'aria-pressed':String(on),'aria-label':DAYNAMES[(i+1)%7],onclick:function(){t.repeatDays=t.repeatDays||[false,false,false,false,false,false,false];t.repeatDays[i]=!on;t.spawned=false;save();render();}},dn.charAt(0)==='T'||dn.charAt(0)==='S'?dn.slice(0,2):dn.charAt(0));}))):null,
       h('div',{class:'row wide'},h('button',{class:'btn',onclick:function(){tinyStart(t);}},'Start tiny (2 min)'),h('button',{class:'btn ghost',onclick:function(){state.open=null;render();}},'Close'),h('button',{class:'btn ghost',onclick:function(){state.tasks=state.tasks.filter(function(x){return x!==t;});state.open=null;save();render();}},'Delete'))));
   }
   var row=h('div',{class:'task '+t.scope+(t.done?' done':'')+(t.rolled&&!t.done?' rolled':'')},kids);
@@ -761,23 +814,27 @@ function todayView(){
     var cards=shown.length?shown.map(function(t,i){return focusCard(t,i+1);}):[h('div',{class:'slot-empty'},'Pick one thing that would make today feel okay.')];
     var fsec=h('div',{class:'stack',style:'gap:12px'},h('h2',{},'Just this one'),h('div',{class:'fcards'},cards));
     dropZone(fsec,function(t){t.focus=true;t.day=TODAY;});
-    return h('div',{class:'stack'},header,alertBanners(),h('div',{class:'card'},energyBlock(e)),checkinCard(),
+    return h('div',{class:'stack'},header,alertBanners(),nextUpCard(),calToday(TODAY),h('div',{class:'card'},energyBlock(e)),checkinCard(),
       h('div',{class:'banner'},h('span',{},'Low-energy day. One focus and the small version of each habit. That still counts.'),h('button',{class:'linkbtn',onclick:function(){state.showAll=true;render();}},'Show everything')),
       fsec,
       hidden>0?h('p',{class:'sub',style:'margin:0'},hidden+' other '+(hidden===1?'task is':'tasks are')+' tucked away today.'):null,
       state.scope==='work'?null:h('div',{class:'stack',style:'gap:12px'},h('div',{class:'row',style:'gap:10px;align-items:center'},h('h2',{style:'margin:0'},'Habits'),manage,h('span',{class:'sub',style:'margin-left:auto'},'Small versions only')),h('div',{class:'hcards'},habitList.map(function(x){return habitRow(x,true);}))));
   }
-  var slots=3;
-  var focusSec=h('div',{class:'sec topthree'},
-    h('div',{class:'row spread'},h('h2',{},'Top three')),
-    h('div',{class:'slots'},focus.map(taskRow),(focus.length<slots)?h('div',{class:'slot-empty'},'Open slot. Star a task below to focus on it.'):null));
-  dropZone(focusSec,function(t){
-    if(!t.focus){
-      var n=state.tasks.filter(function(x){return x.focus&&x.day===TODAY&&!x.done;}).length;
-      if(n>=3){toast('Three is plenty. Unstar one in Top three first.');return;}
-      t.focus=true;t.day=TODAY;
-    }
-  });
+  var ttScopes=state.scope==='all'?['home','work']:[state.scope];
+  var focusSec=h('div',{class:ttScopes.length>1?'tt2':''},ttScopes.map(function(sc){
+    var mine=focus.filter(function(t){return t.scope===sc;}),nm=sc==='work'?'work':'home';
+    var box=h('div',{class:'sec topthree'},
+      h('div',{class:'row spread'},h('h2',{},ttScopes.length>1?'Top three · '+(sc==='work'?'Work':'Home'):'Top three')),
+      h('div',{class:'slots'},mine.map(taskRow),(mine.length<3)?h('div',{class:'slot-empty'},'Open slot. Star a '+nm+' task below to focus on it.'):null));
+    dropZone(box,function(t){
+      if(t.scope!==sc){toast('That is a '+(t.scope==='work'?'work':'home')+' task. Drop it in the '+(t.scope==='work'?'Work':'Home')+' column.');return;}
+      if(!t.focus){
+        if(focusCount(sc)>=3){toast('Three is plenty for '+nm+'. Unstar one in Top three first.');return;}
+        t.focus=true;t.day=TODAY;
+      }
+    });
+    return box;
+  }));
   var listSec=h('div',{class:'sec'},h('h2',{},'Today'),
     rest.length?h('div',{},rest.map(taskRow)):h('p',{class:'sub'},'Nothing else planned. Add something or enjoy the space.'),
     addBar(TODAY));
@@ -788,7 +845,7 @@ function todayView(){
   var leftPage=h('div',{class:'pg'},focusSec,listSec,laterRow);
   var rightPage=h('div',{class:'pg'},energyBlock(e),planBlock(),
     state.scope==='work'?null:h('div',{class:'stack',style:'gap:12px'},h('div',{class:'row',style:'gap:10px;align-items:center'},h('h2',{style:'margin:0'},'Habits'),manage,h('span',{class:'sub',style:'margin-left:auto'},habitList.filter(function(x){return x.log[TODAY];}).length+' of '+habitList.length+' done')),h('div',{},habitList.map(function(x){return habitRow(x,false);}))));
-  return h('div',{class:'stack'},header,alertBanners(),
+  return h('div',{class:'stack'},header,alertBanners(),nextUpCard(),calToday(TODAY),
     (e&&e<=2)?h('div',{class:'banner'},h('span',{},'Showing everything.'),h('button',{class:'linkbtn',onclick:function(){state.showAll=false;render();}},'Back to the gentle view')):null,
     state.scope==='work'?h('div',{class:'stack'},h('div',{class:'card'},energyBlock(e)),checkinCard(),h('div',{class:'card'},leftPage)):h('div',{class:'spread2'},leftPage,rightPage));
 }
@@ -815,7 +872,7 @@ function rowDrop(el,target){
     e.preventDefault();e.stopPropagation();el.classList.remove('over-row');
     var t=byId(e.dataTransfer.getData('text/plain'));if(!t||t===target)return;
     if(target.day===TODAY){
-      if(target.focus&&!t.focus&&state.tasks.filter(function(x){return x.focus&&x.day===TODAY&&!x.done;}).length>=3){toast('Three is plenty. Unstar one in Top three first.');return;}
+      if(target.focus&&!t.focus&&focusCount(t.scope)>=3){toast('Three is plenty for '+(t.scope==='work'?'work':'home')+'. Unstar one in Top three first.');return;}
       t.day=TODAY;t.focus=!!target.focus;
     }else{t.day=target.day;t.focus=false;}
     moveBefore(t,target);save();render();
@@ -831,7 +888,8 @@ function weekTrack(){
     var ts=vis.filter(function(t){return t.day===d;});
     var b=h('div',{class:'sday'+(d===TODAY?' istoday':''),'aria-current':d===TODAY?'date':null},
       h('span',{class:'dn'},DOW[i]),h('span',{class:'dd'},String(parse(d).getDate())),
-      h('span',{class:'sub'},ts.length?ts.length+(ts.length===1?' task':' tasks'):'–'));
+      h('span',{class:'sub'},ts.length?ts.length+(ts.length===1?' task':' tasks'):'–'),
+      pickedOn(d).length?h('span',{class:'sub',style:'color:var(--accent);font-size:12px'},pickedOn(d).map(function(e){return (e.allDay?'':fmtTime(e.time)+' ')+e.title;}).join(' \u00b7 ')):null);
     dropZone(b,function(t){t.day=d;if(d!==TODAY)t.focus=false;});
     return b;
   });
@@ -939,45 +997,54 @@ function wheelSvg(){
 
 function ncDaily(d){state.ncDay=state.ncDay||{};state.ncDay[d]=state.ncDay[d]||{nourish:'',connect:''};return state.ncDay[d];}
 function ncWeekly(ws){
-  if(!state.ncWeek){
-    state.ncWeek={};
-    state.ncWeek[addDays(WEEK,-14)]={nourish:['Slow Sunday breakfast','Dinner with the girls','A long bath'],connect:['Called Mom','Coffee with Sam','',]};
-    state.ncWeek[addDays(WEEK,-7)]={nourish:['A walk at sunset','Soup I made from scratch',''],connect:['Neighbor stopped to chat','Kind note from a coworker','']};
-  }
-  state.ncWeek[ws]=state.ncWeek[ws]||{nourish:['','',''],connect:['','','']};
-  return state.ncWeek[ws];
+  state.ncWeek=state.ncWeek||{};
+  var w=state.ncWeek[ws]=state.ncWeek[ws]||{};
+  AREAS.forEach(function(a){if(!Array.isArray(w[a.k]))w[a.k]=['','',''];});
+  return w;
 }
-var NC=[{k:'nourish',label:'Nourishment',hint:'what made you feel good?',color:'#A9B77E'},{k:'connect',label:'Connection',hint:'kind and inspiring moments',color:'#8AA9C4'}];
+var AREA_HINT={energy:'what gave or drained your energy?',mind:'what helped how you felt?',move:'what movement felt good?',nourish:'what made you feel good?',connect:'kind and inspiring moments',rest:'what restored you?'};
 function ncEntries(ws,k){
   var out=ncWeekly(ws)[k].filter(function(x){return x.trim();});
   for(var i=0;i<7;i++){var d=addDays(ws,i);var v=state.ncDay&&state.ncDay[d]&&state.ncDay[d][k];if(v&&v.trim())out.push(v.trim());}
   return out;
 }
+function ncCol(a,wk){
+  var fromWeek=[];
+  WD.forEach(function(d,i){var v=state.ncDay&&state.ncDay[d]&&state.ncDay[d][a.k];if(v&&v.trim())fromWeek.push(h('li',{},h('span',{class:'sub'},DOW[i]+': '),v.trim()));});
+  var lines=[0,1,2].map(function(i){return h('input',{type:'text','aria-label':a.long+' '+(i+1),placeholder:'•',value:wk[a.k][i]||'',oninput:function(e){wk[a.k][i]=e.target.value;save();}});});
+  return h('div',{class:'stack',style:'gap:10px;min-width:0'},
+    h('div',{class:'nchead'},h('span',{class:'ncdot',style:'background:'+(AREA_COL[a.k]||'var(--accent)')}),h('span',{class:'nclabel'},a.long),h('span',{class:'nchint'},AREA_HINT[a.k]||'')),
+    fromWeek.length?h('div',{},h('div',{class:'sub',style:'margin-bottom:4px'},'From your week'),h('ul',{class:'nclist'},fromWeek)):null,
+    h('div',{class:'stack',style:'gap:8px'},lines));
+}
 function ncCard(){
-  var wk=ncWeekly(WEEK);
-  var cols=NC.map(function(c){
-    var fromWeek=[];
-    WD.forEach(function(d,i){var v=state.ncDay&&state.ncDay[d]&&state.ncDay[d][c.k];if(v&&v.trim())fromWeek.push(h('li',{},h('span',{class:'sub'},DOW[i]+': '),v.trim()));});
-    var lines=[0,1,2].map(function(i){return h('input',{type:'text','aria-label':c.label+' '+(i+1),placeholder:'•',value:wk[c.k][i]||'',oninput:function(e){wk[c.k][i]=e.target.value;save();}});});
-    return h('div',{class:'stack',style:'gap:10px'},
-      h('div',{class:'nchead'},h('span',{class:'ncdot',style:'background:'+c.color}),h('span',{class:'nclabel'},c.label),h('span',{class:'nchint'},c.hint)),
-      fromWeek.length?h('div',{},h('div',{class:'sub',style:'margin-bottom:4px'},'From your week'),h('ul',{class:'nclist'},fromWeek)):null,
-      h('div',{class:'stack',style:'gap:8px'},lines));
-  });
-  return h('div',{class:'card stack'},h('h2',{},'Nourishment and connection'),
-    h('p',{class:'sub',style:'margin:0'},'Look back over the week and jot a few. Gratitude stays in your paper journal.'),
-    h('div',{class:'ncgrid'},cols));
+  var wk=ncWeekly(WEEK),fa=state.focusAreas.map(areaOf).filter(Boolean),others=AREAS.filter(function(a){return fa.indexOf(a)<0;}),open=!!state.ncMore;
+  var grid='display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px';
+  return h('div',{class:'card stack'},h('h2',{},fa.length?'Looking back: '+fa.map(function(a){return a.long;}).join(' and '):'Looking back'),
+    h('p',{class:'sub',style:'margin:0'},'Jot a few from the week. Gratitude stays in your paper journal.'),
+    fa.length?h('div',{style:grid},fa.map(function(a){return ncCol(a,wk);})):h('p',{class:'sub',style:'margin:0'},'No weekly focus chosen yet. Choose one in Plan, or open the other areas below.'),
+    h('div',{},h('button',{class:'linkbtn','aria-expanded':String(open),onclick:function(){state.ncMore=!open;save();render();}},(open?'▾ Hide ':'▸ Jot down ')+(fa.length?'other areas':'areas'))),
+    open?h('div',{style:grid},others.map(function(a){return ncCol(a,wk);})):null);
 }
 function ncPatterns(){
-  var rows=[-3,-2,-1,0].map(function(k){
-    var ws=addDays(WEEK,7*k);
-    return h('div',{class:'ncrow'},h('div',{class:'ncweek'},k===0?'This week':'Week of '+shortDate(ws)),
-      NC.map(function(c){var e=ncEntries(ws,c.k);return h('div',{},e.length?h('ul',{class:'nclist'},e.map(function(t){return h('li',{},t);})):h('span',{class:'sub'},'Nothing noted'));}));
-  });
-  return h('div',{class:'card stack'},h('h2',{},'Recent weeks'),
-    h('p',{class:'sub',style:'margin:0'},'See what keeps showing up.'),
-    h('div',{class:'ncrow nchd'},h('div',{}),NC.map(function(c){return h('div',{class:'nchead'},h('span',{class:'ncdot',style:'background:'+c.color}),h('span',{class:'nclabel'},c.label));})),
-    rows);
+  var fa=state.focusAreas.map(areaOf).filter(Boolean),all=!!state.ncAll||!fa.length;
+  var weeks=[-3,-2,-1,0].map(function(k){return addDays(WEEK,7*k);});
+  var body;
+  if(!all){
+    var cols='110px repeat('+fa.length+',minmax(0,1fr))';
+    body=[h('div',{class:'ncrow nchd',style:'display:grid;grid-template-columns:'+cols+';gap:16px'},h('div',{}),fa.map(function(a){return h('div',{class:'nchead'},h('span',{class:'ncdot',style:'background:'+(AREA_COL[a.k]||'var(--accent)')}),h('span',{class:'nclabel'},a.long));}))].concat(weeks.map(function(ws){
+      return h('div',{class:'ncrow',style:'display:grid;grid-template-columns:'+cols+';gap:16px'},h('div',{class:'ncweek'},ws===WEEK?'This week':'Week of '+shortDate(ws)),
+        fa.map(function(a){var e=ncEntries(ws,a.k);return h('div',{},e.length?h('ul',{class:'nclist'},e.map(function(t){return h('li',{},t);})):h('span',{class:'sub'},'Nothing noted'));}));
+    }));
+  }else{
+    body=weeks.map(function(ws){
+      var parts=AREAS.map(function(a){var e=ncEntries(ws,a.k);return e.length?h('div',{},h('div',{class:'nchead',style:'border:0;padding:0 0 2px'},h('span',{class:'ncdot',style:'background:'+(AREA_COL[a.k]||'var(--accent)')}),h('span',{class:'nclabel'},a.long)),h('ul',{class:'nclist'},e.map(function(t){return h('li',{},t);}))):null;}).filter(Boolean);
+      return h('div',{class:'stack',style:'gap:8px;padding-top:10px;border-top:1px solid var(--line)'},h('div',{class:'ncweek'},ws===WEEK?'This week':'Week of '+shortDate(ws)),parts.length?h('div',{style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 24px'},parts):h('span',{class:'sub'},'Nothing noted'));
+    });
+  }
+  return h('div',{class:'card stack'},h('div',{class:'row spread'},h('h2',{},'Recent weeks'),fa.length?h('button',{class:'linkbtn',onclick:function(){state.ncAll=!state.ncAll;save();render();}},state.ncAll?'Show focus only':'Show all areas'):null),
+    h('p',{class:'sub',style:'margin:0'},all?'Everything you noted across all areas.':'See what keeps showing up for '+fa.map(function(a){return a.long;}).join(' and ')+'.'),
+    body);
 }
 var infoOpen=null;
 function reflectView(){
@@ -1235,6 +1302,27 @@ function whyBlock(idn,inline){
       [0,1,2].map(function(i){return h('div',{class:'row nowrap'},h('span',{class:'sub',style:'width:14px'},String(i+1)),h('input',{type:'text','aria-label':'Reason '+(i+1),placeholder:i===0?'The reason that matters most':'Another reason',value:idn.why[i]||'',oninput:function(e){idn.why[i]=e.target.value;save();}}));})):null;
   return {hd:hd,panel:panel};
 }
+var reorderMode=false;
+function moveHabit(id,dir){
+  var arr=state.habits,i=arr.findIndex(function(x){return x.id===id;});if(i<0)return;
+  var j=i+dir;while(j>=0&&j<arr.length&&arr[j].archived)j+=dir;
+  if(j<0||j>=arr.length)return;
+  var t=arr[i];arr[i]=arr[j];arr[j]=t;save();render();
+  setTimeout(function(){var b=document.querySelector('[data-move="'+id+(dir<0?'u':'d')+'"]')||document.querySelector('[data-move="'+id+(dir<0?'d':'u')+'"]');if(b&&!b.disabled)b.focus();},0);
+}
+function orderCard(){
+  var list=activeHabits();
+  return h('div',{class:'card stack'},h('h2',{},'Habit order'),h('p',{class:'sub',style:'margin:0'},'This is the order habits appear in on Today and everywhere else.'),
+    h('div',{class:'stack',style:'gap:8px'},list.map(function(hb,i){
+      var ar=hb.area&&areaOf(hb.area);
+      return h('div',{class:'row nowrap',style:'gap:10px;align-items:center;padding:6px 0;border-top:'+(i?'1px solid var(--line)':'0')},
+        ar?adot(hb.area,14):h('span',{class:'adot',style:'width:14px;height:14px;border:1.5px solid var(--line)'}),
+        h('div',{style:'flex:1;min-width:0'},h('div',{style:'font-weight:500'},hb.name),h('div',{class:'sub'},schedText(hb))),
+        h('button',{class:'ibtn','data-move':hb.id+'u','aria-label':'Move '+hb.name+' up',disabled:i===0,style:i===0?'opacity:.35':'',onclick:function(){moveHabit(hb.id,-1);}},svgIcon('<path d="m6 15 6-6 6 6"/>')),
+        h('button',{class:'ibtn','data-move':hb.id+'d','aria-label':'Move '+hb.name+' down',disabled:i===list.length-1,style:i===list.length-1?'opacity:.35':'',onclick:function(){moveHabit(hb.id,1);}},svgIcon('<path d="m6 9 6 6 6-6"/>')));
+    })),
+    h('div',{},h('button',{class:'btn primary',onclick:function(){reorderMode=false;render();}},'Done')));
+}
 function habitsView(){
   if(edit)return habitForm();
   var archived=state.habits.filter(function(x){return x.archived;});
@@ -1278,7 +1366,7 @@ function habitsView(){
   var withTimes=activeHabits().filter(function(x){return x.times.length;});
   var rem=h('div',{class:'card'},
     h('div',{class:'row spread'},h('h2',{},'Reminders'),h('button',{class:'btn',onclick:function(){var hb=activeHabits()[0];if(hb){pushAlert(hb,'test'+Date.now());state.view='today';render();}}},'Send a test reminder')),
-    h('p',{class:'sub'},'Reminders appear on Today while the app is open. Notifications on your phone or desktop need the installed app, which is a later step.'),
+    h('p',{class:'sub'},'A banner appears on Today if the app is open at the time. For alerts that ring when the app is closed, download the calendar file in Settings.'),
     withTimes.length?withTimes.map(function(hb){
       return h('div',{class:'hrow'},h('div',{},h('div',{style:'font-weight:600'},hb.name),h('div',{class:'sub'},schedText(hb)+(hb.remind?(hb.offset?' · '+hb.offset+' min before':' · at the time'):''))),
         sw(hb.remind,function(){hb.remind=!hb.remind;save();render();},'Reminder for '+hb.name));
@@ -1286,10 +1374,11 @@ function habitsView(){
   return h('div',{class:'stack'},
     h('div',{class:'row spread'},
       h('div',{},h('h1',{},'Habits'),h('div',{class:'sub'},'Start tiny, anchor it to something you already do, and never miss twice.')),
-      h('button',{class:'btn primary',onclick:function(){openHabitForm(null);}},'New habit')),
+      h('div',{class:'row',style:'gap:8px'},activeHabits().length>1?h('button',{class:'btn'+(reorderMode?' primary':''),onclick:function(){reorderMode=!reorderMode;render();}},reorderMode?'Done':'Reorder'):null,h('button',{class:'btn primary',onclick:function(){openHabitForm(null);}},'New habit'))),
     activeHabits().length>6?h('div',{class:'banner'},h('span',{},'You have '+activeHabits().length+' active habits. That is a lot to hold at once. Archiving one for now keeps its history.')):null,
-    cards.length?cards:h('div',{class:'card'},h('p',{class:'sub'},'No identities yet. Start with who you want to become.')),
-    rem,
+    reorderMode?orderCard():null,
+    reorderMode?null:(cards.length?cards:h('div',{class:'card'},h('p',{class:'sub'},'No identities yet. Start with who you want to become.'))),
+    reorderMode?null:rem,
     archived.length?h('details',{class:'card area'},h('summary',{},'Archived ('+archived.length+')'),
       archived.map(function(hb){return h('div',{class:'hrow'},h('div',{},h('div',{style:'font-weight:600'},hb.name),h('div',{class:'sub'},identText(hb)+' · '+Object.keys(hb.log).length+' days logged')),h('button',{class:'btn',onclick:function(){hb.archived=false;save();render();}},'Restore'));})):null);
 }
@@ -1381,6 +1470,29 @@ function areaChips(arr,after,max){
       save();after();}},a.long);
   }));
 }
+var selDay=null;
+function monthCal(){
+  var m=md(),t0=parse(TODAY),y=t0.getFullYear(),mo=t0.getMonth(),first=new Date(y,mo,1),lead=(first.getDay()+6)%7,nd=new Date(y,mo+1,0).getDate();
+  var evDays={},taskDays={};
+  m.events.forEach(function(e){if(e.date&&e.text)evDays[e.date]=(evDays[e.date]||0)+1;});
+  var gg=state.gcal;if(gg&&gg.events)gg.events.forEach(function(e){if(gg.picked[e.key])evDays[e.date]=(evDays[e.date]||0)+1;});
+  state.tasks.forEach(function(t){if(t.day&&!t.done)taskDays[t.day]=1;});
+  var cells=[];DOW.forEach(function(d){cells.push(h('div',{class:'mc-h'},d.charAt(0)==='T'||d.charAt(0)==='S'?d.slice(0,2):d.charAt(0)));});
+  for(var i=0;i<lead;i++)cells.push(h('div'));
+  for(var d=1;d<=nd;d++){(function(d){
+    var ds=y+'-'+pad2(mo+1)+'-'+pad2(d);
+    cells.push(h('button',{class:'mc-d'+(ds===TODAY?' today':'')+(ds===selDay?' sel':''),'aria-label':DAYNAMES[parse(ds).getDay()]+' '+MON[mo]+' '+d+(evDays[ds]?', has '+evDays[ds]+' date'+(evDays[ds]>1?'s':''):''),'aria-pressed':String(ds===selDay),onclick:function(){selDay=(selDay===ds?null:ds);render();}},
+      h('span',{},String(d)),h('span',{class:'mc-dots'},evDays[ds]?h('i',{class:'ev'}):null,taskDays[ds]?h('i',{class:'tk'}):null)));
+  })(d);}
+  return h('div',{class:'card stack mcal'},h('h2',{},MON[mo]+' '+y),h('div',{class:'mc-grid'},cells),
+    h('div',{class:'sub',style:'display:flex;gap:14px;font-size:12px'},h('span',{},h('i',{class:'ev lg'}),' Date or note'),h('span',{},h('i',{class:'tk lg'}),' Task planned')));
+}
+function calList(day){
+  var g=state.gcal;if(!g||!g.events)return null;
+  var ev=g.events.filter(function(e){return g.picked[e.key]&&(day?e.date===day:e.date.slice(0,7)===mKey()&&e.date>=TODAY);});
+  if(!ev.length)return null;
+  return h('div',{class:'stack',style:'gap:6px'},ev.map(function(e){return h('div',{class:'row nowrap',style:'gap:10px'},h('span',{class:'sub',style:'min-width:92px'},(day?'':shortDate(e.date)+' \u00b7 ')+gcTime(e)),h('span',{},e.title),h('span',{class:'chip'},'Calendar'));}));
+}
 function monthPlan(){
   var m=md(),c=state.challenge,mn=MON[parse(TODAY).getMonth()];
   var logged=0;Object.keys(c.log).forEach(function(d){if(d.slice(0,7)===mKey())Object.keys(c.log[d]).forEach(function(k){if(c.log[d][k])logged++;});});
@@ -1393,18 +1505,20 @@ function monthPlan(){
       pend?h('div',{class:'row',style:'gap:10px;margin-top:6px'},h('span',{class:'sub'},'Switching clears the '+logged+' circle'+(logged===1?'':'s')+' you filled in.'),h('button',{class:'btn primary',onclick:function(){useTheme(t);}},'Switch anyway'),h('button',{class:'btn ghost',onclick:function(){pendingTheme=null;render();}},'Cancel')):null);
   }));
   var evBox=h('div',{class:'stack',style:'gap:10px'},
-    m.events.slice().sort(function(a,b){return (a.date||'9')<(b.date||'9')?-1:1;}).map(function(e){
+    m.events.filter(function(e){return !selDay||e.date===selDay||!e.date;}).sort(function(a,b){return (a.date||'9')<(b.date||'9')?-1:1;}).map(function(e){
       return h('div',{class:'row nowrap',style:'gap:10px;align-items:center'},
-        h('input',{type:'date',value:e.date||'','aria-label':'Date',style:'width:auto;flex:none',onchange:function(ev2){e.date=ev2.target.value;save();render();}}),
+        h('input',{type:'date',value:e.date||'','aria-label':'Date',style:'width:auto;flex:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink)',onchange:function(ev2){e.date=ev2.target.value;save();render();}}),
         h('input',{type:'text',value:e.text||'',placeholder:'Trip, deadline, birthday…','aria-label':'What is happening',style:'flex:1;min-width:0',oninput:function(ev2){e.text=ev2.target.value;save();}}),
         h('button',{class:'iconedit','aria-label':'Remove this date',title:'Remove',onclick:function(){m.events.splice(m.events.indexOf(e),1);save();render();}},icon('x',14)));
     }),
-    h('div',{},h('button',{class:'btn',onclick:function(){m.events.push({date:TODAY,text:''});save();render();}},'+ Add a date')));
+    h('div',{},h('button',{class:'btn',onclick:function(){m.events.push({date:selDay||TODAY,text:''});save();render();}},'+ Add a date'+(selDay?' on '+shortDate(selDay):''))));
   return h('div',{class:'stack'},
     h('div',{},h('h1',{},'Plan '+mn)),
+    h('div',{class:'mplan'},monthCal(),h('div',{class:'card stack'},h('div',{class:'row spread'},h('h2',{},selDay?shortDate(selDay):'Dates and notes'),selDay?h('button',{class:'linkbtn',onclick:function(){selDay=null;render();}},'Show all'):null),calList(selDay),evBox)),
+    gcPicker(),
     h('div',{class:'card stack'},h('h2',{},'Challenge theme'),h('p',{class:'sub',style:'margin:0'},'Pick the small actions for the month. Reword them any time in Settings.'),themes),
     h('div',{class:'card stack'},h('h2',{},'Focus'),h('p',{class:'sub',style:'margin:0'},'Choose one or two areas for the month. Lowest on your life wheel right now: '+AREAS.slice().sort(function(a,b){return state.wheel[a.k]-state.wheel[b.k];}).slice(0,2).map(function(a){return a.long;}).join(' and ')+'.'),areaChips(m.focus,render,2)),
-    h('div',{class:'card stack'},h('h2',{},'Dates and notes'),evBox));
+    null);
 }
 function monthReview(){
   var m=md(),mn=MON[parse(TODAY).getMonth()],ms=mKey()+'-01';
@@ -1441,6 +1555,173 @@ function monthView(){
   if(state.scope==='work')return h('div',{class:'stack'},h('div',{},h('h1',{},MON[parse(TODAY).getMonth()]+' challenge'),h('div',{class:'sub'},'The monthly challenge is a home thing. Switch to Both or Home to see it.')));
   var body=monthMode==='plan'?monthPlan():monthMode==='review'?monthReview():monthTrack();
   return h('div',{class:'stack'},monthModes(),body);
+}
+
+
+/* ---------- Google Calendar (private link via relay) ---------- */
+function gc(){state.gcal=state.gcal||{};var g=state.gcal;if(typeof g.url!=='string')g.url='';if(typeof g.relay!=='string')g.relay='';g.picked=g.picked||{};g.events=g.events||[];return g;}
+function gcUnfold(t){return t.replace(/\r?\n[ \t]/g,'').split(/\r?\n/);}
+function gcProp(line){var i=line.indexOf(':');if(i<0)return null;var head=line.slice(0,i),val=line.slice(i+1),parts=head.split(';'),par={};parts.slice(1).forEach(function(x){var k=x.split('=');par[k[0].toUpperCase()]=(k[1]||'').replace(/"/g,'');});return {name:parts[0].toUpperCase(),par:par,val:val};}
+function gcUnesc(v){return String(v||'').replace(/\\n/gi,' ').replace(/\\,/g,',').replace(/\;/g,';').replace(/\\\\/g,'\\');}
+function tzOffsetMin(tz,utcMs){try{var f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(utcMs)),o={};f.forEach(function(p){o[p.type]=Number(p.value);});return (Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-utcMs)/60000;}catch(e){return null;}}
+/* returns {date:'YYYY-MM-DD', time:'HH:MM'|'' } in the device's local time */
+function gcDate(val,par){
+  var m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(val);if(!m)return null;
+  if(m[4]===undefined)return {date:m[1]+'-'+m[2]+'-'+m[3],time:'',allDay:true};
+  var y=+m[1],mo=+m[2]-1,d=+m[3],hh=+m[4],mi=+m[5],dt;
+  if(m[7])dt=new Date(Date.UTC(y,mo,d,hh,mi));
+  else if(par&&par.TZID){var guess=Date.UTC(y,mo,d,hh,mi),off=tzOffsetMin(par.TZID,guess);if(off===null)dt=new Date(y,mo,d,hh,mi);else{var off2=tzOffsetMin(par.TZID,guess-off*60000);dt=new Date(guess-(off2===null?off:off2)*60000);}}
+  else dt=new Date(y,mo,d,hh,mi);
+  return {date:dt.getFullYear()+'-'+pad2(dt.getMonth()+1)+'-'+pad2(dt.getDate()),time:pad2(dt.getHours())+':'+pad2(dt.getMinutes()),allDay:false};
+}
+function parseICS(text){
+  var lines=gcUnfold(text),evs=[],cur=null;
+  lines.forEach(function(L){
+    if(L==='BEGIN:VEVENT'){cur={ex:[]};return;}
+    if(L==='END:VEVENT'){if(cur&&cur.start)evs.push(cur);cur=null;return;}
+    if(!cur)return;var p=gcProp(L);if(!p)return;
+    if(p.name==='UID')cur.uid=p.val;
+    else if(p.name==='SUMMARY')cur.title=gcUnesc(p.val);
+    else if(p.name==='DTSTART')cur.start=gcDate(p.val,p.par);
+    else if(p.name==='RRULE')cur.rrule=p.val;
+    else if(p.name==='STATUS')cur.status=p.val;
+    else if(p.name==='EXDATE')p.val.split(',').forEach(function(v){var d=gcDate(v,p.par);if(d)cur.ex.push(d.date);});
+    else if(p.name==='RECURRENCE-ID')cur.recid=gcDate(p.val,p.par);
+  });
+  return evs;
+}
+function gcExpand(evs,from,to){
+  var out=[],over={};
+  evs.forEach(function(e){if(e.recid)over[e.uid+'|'+e.recid.date]=e;});
+  function push(e,date,time,allDay){if(date<from||date>to)return;out.push({key:e.uid+'|'+date,uid:e.uid,date:date,time:time||'',allDay:!!allDay,title:e.title||'(No title)'});}
+  evs.forEach(function(e){
+    if(e.status==='CANCELLED')return;
+    if(e.recid){push(e,e.start.date,e.start.time,e.start.allDay);return;}
+    if(!e.rrule){push(e,e.start.date,e.start.time,e.start.allDay);return;}
+    var r={};e.rrule.split(';').forEach(function(x){var k=x.split('=');r[k[0]]=k[1];});
+    var iv=Number(r.INTERVAL||1),cnt=r.COUNT?Number(r.COUNT):null,until=null;
+    if(r.UNTIL){var u=gcDate(r.UNTIL,{});until=u&&u.date;}
+    var s=e.start.date,n=0,d=s,guard=0,bydays=r.BYDAY?r.BYDAY.split(',').map(function(x){return BYD.indexOf(x.slice(-2));}).filter(function(i){return i>-1;}):null;
+    var sd=parse(s);
+    function emit(day){
+      if(until&&day>until)return false;
+      n++;if(cnt&&n>cnt)return false;
+      if(e.ex.indexOf(day)>-1)return true;
+      var ov=over[e.uid+'|'+day];if(ov)return true;
+      push(e,day,e.start.time,e.start.allDay);return true;
+    }
+    if(r.FREQ==='DAILY'){for(d=s;d<=to&&guard<4000;d=addDays(d,iv),guard++){if(!emit(d))break;}}
+    else if(r.FREQ==='WEEKLY'){
+      var wk0=addDays(s,-((sd.getDay()+6)%7)),days=bydays&&bydays.length?bydays:[(sd.getDay()+6)%7];
+      outer:for(var w=wk0;w<=to&&guard<2000;w=addDays(w,7*iv),guard++){for(var i=0;i<days.length;i++){var day=addDays(w,days.slice().sort(function(a,b){return a-b;})[i]);if(day<s)continue;if(day>to)break outer;if(!emit(day))break outer;}}
+    }
+    else if(r.FREQ==='MONTHLY'||r.FREQ==='YEARLY'){
+      var step=r.FREQ==='YEARLY'?12*iv:iv,y=sd.getFullYear(),mo=sd.getMonth(),dd=sd.getDate();
+      for(;guard<600;guard++,mo+=step){
+        var dt=new Date(y,mo,dd);if(dt.getDate()!==dd)continue;
+        var day=dt.getFullYear()+'-'+pad2(dt.getMonth()+1)+'-'+pad2(dt.getDate());
+        if(day>to)break;if(!emit(day))break;
+      }
+    }
+  });
+  return out.sort(function(a,b){return (a.date+(a.time||'00:00'))<(b.date+(b.time||'00:00'))?-1:1;});
+}
+function gcWindow(){var t=parse(TODAY),a=new Date(t.getFullYear(),t.getMonth()-1,1),b=new Date(t.getFullYear(),t.getMonth()+3,0);
+  return [a.getFullYear()+'-'+pad2(a.getMonth()+1)+'-01',b.getFullYear()+'-'+pad2(b.getMonth()+1)+'-'+pad2(b.getDate())];}
+var gcStatus='';
+function gcRefresh(){
+  var g=gc();
+  if(!g.url||!g.relay){gcStatus='Add your calendar link and relay address in Settings first.';render();return;}
+  gcStatus='Checking your calendar…';render();
+  var u=g.relay.replace(/\/+$/,'')+'/?url='+encodeURIComponent(g.url);
+  fetch(u).then(function(r){if(!r.ok)throw new Error('The relay said '+r.status);return r.text();}).then(function(txt){
+    if(txt.indexOf('BEGIN:VCALENDAR')<0)throw new Error('That did not look like a calendar link.');
+    var w=gcWindow();g.events=gcExpand(parseICS(txt),w[0],w[1]);g.fetched=Date.now();
+    var keys={};g.events.forEach(function(e){keys[e.key]=1;});
+    gcStatus='Found '+g.events.length+' events. Updated just now.';save();render();
+  }).catch(function(err){gcStatus='Could not reach your calendar. '+(err&&err.message?err.message:'')+' Check the link and relay address in Settings.';render();});
+}
+function pickedOn(date){var g=state.gcal;if(!g||!g.events)return [];return g.events.filter(function(e){return e.date===date&&g.picked[e.key];});}
+function gcTime(e){return e.allDay?'All day':fmtTime(e.time);}
+function calToday(date){
+  var ev=pickedOn(date);if(!ev.length)return null;
+  return h('div',{class:'card stack calnow',style:'gap:6px;padding:14px 16px'},h('div',{class:'focuslbl',style:'font-size:11px'},date===TODAY?'On your calendar today':'On your calendar'),
+    ev.map(function(e){return h('div',{class:'row nowrap',style:'gap:12px'},h('span',{class:'sub',style:'min-width:64px'},gcTime(e)),h('span',{},e.title));}));
+}
+function gcPicker(){
+  var g=gc(),t0=parse(TODAY),pre=t0.getFullYear()+'-'+pad2(t0.getMonth()+1);
+  if(!g.url||!g.relay)return h('div',{class:'card stack'},h('h2',{},'Google Calendar'),h('p',{class:'sub',style:'margin:0'},'Bring in only the events you choose. Add your private calendar link and relay address in Settings to start.'),h('div',{},h('button',{class:'btn',onclick:function(){state.view='settings';render();}},'Open Settings')));
+  var mine=g.events.filter(function(e){return e.date.slice(0,7)===pre;});
+  var n=mine.filter(function(e){return g.picked[e.key];}).length;
+  return h('div',{class:'card stack'},
+    h('div',{class:'row spread'},h('h2',{},'From your calendar'),h('button',{class:'btn',onclick:gcRefresh},g.fetched?'Refresh':'Load events')),
+    h('p',{class:'sub',style:'margin:0'},g.fetched?'Tick the ones you want to see in Planner. '+n+' of '+mine.length+' chosen this month.':'Load your events, then tick the ones you want to see here.'),
+    gcStatus?h('p',{class:'sub',style:'margin:0;color:var(--accent)',role:'status'},gcStatus):null,
+    mine.length?h('div',{class:'row',style:'gap:8px'},h('button',{class:'linkbtn',onclick:function(){mine.forEach(function(e){g.picked[e.key]=true;});save();render();}},'Choose all'),h('button',{class:'linkbtn',onclick:function(){mine.forEach(function(e){delete g.picked[e.key];});save();render();}},'Clear')):null,
+    h('div',{class:'stack',style:'gap:2px;max-height:360px;overflow:auto'},mine.map(function(e){
+      var on=!!g.picked[e.key];
+      return h('label',{class:'gcrow'},h('input',{type:'checkbox',checked:on,onchange:function(ev){if(ev.target.checked)g.picked[e.key]=true;else delete g.picked[e.key];save();render();}}),h('span',{class:'sub',style:'min-width:92px'},shortDate(e.date)+' · '+(e.allDay?'all day':fmtTime(e.time))),h('span',{},e.title));
+    })));
+}
+function gcSettings(){
+  var g=gc();
+  return h('div',{class:'card stack'},h('h2',{},'Google Calendar'),
+    h('p',{class:'sub',style:'margin:0'},'Paste your calendar’s secret address in iCal format, and the address of your relay (a tiny free helper that lets the app read it). Both stay on this device.'),
+    h('label',{},'Secret iCal link',h('input',{type:'text',value:g.url,placeholder:'https://calendar.google.com/calendar/ical/…/basic.ics',autocomplete:'off',oninput:function(e){g.url=e.target.value.trim();save();}})),
+    h('label',{},'Relay address',h('input',{type:'text',value:g.relay,placeholder:'https://planner-calendar.your-name.workers.dev',autocomplete:'off',oninput:function(e){g.relay=e.target.value.trim();save();}})),
+    h('div',{class:'row',style:'gap:10px'},h('button',{class:'btn',onclick:function(){state.view='month';monthMode='plan';gcRefresh();}},'Load my events'),
+      g.url||g.events.length?h('button',{class:'btn ghost',onclick:function(){state.gcal={url:'',relay:g.relay,picked:{},events:[]};gcStatus='';save();render();toast('Calendar link removed.');}},'Remove link'):null),
+    h('p',{class:'sub',style:'margin:0;font-size:12px'},'Anyone with the secret link can read that calendar, so keep it private. A backup file from Settings will include it.'));
+}
+
+/* ---------- calendar reminders (.ics) ---------- */
+function icsEsc(t){return String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
+function icsFold(line){var out=[],bytes=0,cur='';for(var ch of line){var b=unescape(encodeURIComponent(ch)).length;if(bytes+b>73){out.push(cur);cur=' '+ch;bytes=1+b;}else{cur+=ch;bytes+=b;}}out.push(cur);return out.join('\r\n');}
+function pad2(n){return (n<10?'0':'')+n;}
+function icsStamp(d,min){return d.replace(/-/g,'')+'T'+pad2(Math.floor(min/60))+pad2(min%60)+'00';}
+var BYD=['MO','TU','WE','TH','FR','SA','SU'];
+function firstOn(daysArr){var d=TODAY;if(!daysArr)return d;for(var i=0;i<7;i++){var x=addDays(TODAY,i);if(daysArr[(parse(x).getDay()+6)%7]){d=x;break;}}return d;}
+function buildICS(){
+  var r=state.remind||{},L=[],now=new Date(),st=now.getUTCFullYear()+pad2(now.getUTCMonth()+1)+pad2(now.getUTCDate())+'T'+pad2(now.getUTCHours())+pad2(now.getUTCMinutes())+pad2(now.getUTCSeconds())+'Z';
+  var link=(location.protocol==='file:')?'':location.href.split('#')[0];
+  function ev(uid,title,desc,date,min,rrule){
+    L.push('BEGIN:VEVENT','UID:'+uid+'@planner','DTSTAMP:'+st,'DTSTART:'+icsStamp(date,min),'DTEND:'+icsStamp(date,min+5),'SUMMARY:'+icsEsc(title),'DESCRIPTION:'+icsEsc(desc+(link?'\n'+link:'')),'RRULE:'+rrule,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:PT0S','END:VALARM','END:VEVENT');
+  }
+  var n=0;
+  if(r.startOn&&r.start){ev('start','Start my day','Set an intention and choose your Top three.',TODAY,tmin(r.start),'FREQ=DAILY');n++;}
+  if(r.wrapOn&&r.wrap){ev('wrap','Wrap up day','Log your habits and decide what to do with outstanding tasks.',TODAY,tmin(r.wrap),'FREQ=DAILY');n++;}
+  activeHabits().forEach(function(hb){
+    if(!hb.remind||!hb.times||!hb.times.length)return;
+    hb.times.forEach(function(t){
+      var m=Math.max(0,tmin(t)-(hb.offset||0)),rule='FREQ=DAILY',date=TODAY;
+      if(hb.mode==='days'){var by=BYD.filter(function(x,i){return hb.days[i];});if(!by.length)return;rule='FREQ=WEEKLY;BYDAY='+by.join(',');date=firstOn(hb.days);}
+      ev('habit-'+hb.id+'-'+t.replace(':',''),hb.name,(hb.small?'Small version: '+hb.small+'\n':'')+habitSentence(hb),date,m,rule);n++;
+    });
+  });
+  var out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Planner//Reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Planner'].concat(L,['END:VCALENDAR']).map(icsFold).join('\r\n')+'\r\n';
+  return {text:out,count:n};
+}
+function downloadICS(){
+  var o=buildICS();if(!o.count){toast('Nothing to remind you about yet. Turn on a reminder first.');return;}
+  try{var bl=new Blob([o.text],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='planner-reminders.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast('Calendar file downloaded. Open it to add the reminders.');}catch(e){toast('Could not download the calendar file.');}
+}
+function remindersCard(){
+  var r=state.remind=state.remind||{startOn:true,start:'07:30',wrapOn:true,wrap:'20:30'};
+  function row(label,onKey,timeKey){
+    return h('div',{class:'row nowrap',style:'gap:12px;align-items:center'},
+      h('label',{style:'display:flex;gap:10px;align-items:center;justify-content:flex-start;flex:1;min-width:0;text-align:left;margin:0'},h('input',{type:'checkbox',checked:!!r[onKey],style:'width:20px;height:20px;flex:none;margin:0',onchange:function(e){r[onKey]=e.target.checked;save();}}),h('span',{},label)),
+      h('input',{type:'time',value:r[timeKey]||'',style:'width:auto;flex:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink)','aria-label':label+' time',onchange:function(e){r[timeKey]=e.target.value;save();}}));
+  }
+  var hc=activeHabits().filter(function(x){return x.remind&&x.times&&x.times.length;}).length;
+  return h('div',{class:'card stack'},h('h2',{},'Reminders'),
+    h('p',{class:'sub',style:'margin:0'},'Reminders come from your phone\u2019s calendar, so they ring on time even when this app is closed.'),
+    row('Start my day','startOn','start'),row('Wrap up day','wrapOn','wrap'),
+    h('p',{class:'sub',style:'margin:0'},hc?hc+(hc===1?' habit has':' habits have')+' reminders. Set each habit\u2019s times and lead time in the habit itself.':'No habits have reminders yet. Turn them on in a habit\u2019s schedule.'),
+    h('div',{},h('button',{class:'btn primary',onclick:downloadICS},'Download calendar file')),
+    h('ol',{class:'sub',style:'margin:0;padding-left:20px;line-height:1.6'},
+      h('li',{},'Open the downloaded file on your phone and add it to your calendar.'),
+      h('li',{},'In your calendar app, set notifications for the new \u201cPlanner\u201d calendar to \u201cat time of event.\u201d'),
+      h('li',{},'After you change a time here or in a habit, download the file again and replace the old Planner calendar.')));
 }
 
 /* ---------- settings: edit content, back up and restore ---------- */
@@ -1551,6 +1832,8 @@ function settingsView(){
     h('div',{class:'card stack'},h('h2',{},'Life areas'),h('p',{class:'sub',style:'margin:0'},'Edit the descriptions, reflection prompts, and starter habit ideas for each area.'),h('div',{},areaCards)),
     h('div',{class:'card stack'},h('h2',{},'Monthly challenges'),h('p',{class:'sub',style:'margin:0'},'Themes take turns by month, in this order. Add your own, or pick one for this month.'),chCards,
       h('div',{},h('button',{class:'btn',onclick:function(){CHALLENGES.push({title:'New theme',items:['','','','','']});save();render();}},'+ Add theme'))),
+    gcSettings(),
+    remindersCard(),
     h('div',{class:'card stack'},h('h2',{},'Start over'),
       h('p',{class:'sub',style:'margin:0'},'Clear every task, habit and log to start clean, or fill the app with example tasks and habits to explore. Your life areas, ideas, themes and tags stay either way.'),
       confirmStart?h('div',{class:'banner'},h('span',{},confirmStart==='fresh'?'This clears all your tasks, habits and logs on this device.':'This replaces your tasks, habits and logs with examples.'),h('span',{class:'row'},h('button',{class:'btn primary',onclick:function(){var keep={areas:state.areas,challenges:state.challenges,tags:state.tags,identities:state.identities,flow:state.flow};state=confirmStart==='fresh'?freshSeed():seed();state.areas=keep.areas;state.challenges=keep.challenges;state.tags=keep.tags;state.identities=keep.identities;state.flow=keep.flow;state.view='settings';AREAS=state.areas;CHALLENGES=state.challenges;confirmStart=null;save();render();toast(state.tasks.length?'Example data loaded.':'Fresh start.');}},'Yes, continue'),h('button',{class:'btn ghost',onclick:function(){confirmStart=null;render();}},'Cancel'))):
