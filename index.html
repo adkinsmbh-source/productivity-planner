@@ -1636,9 +1636,10 @@ function gcRefresh(){
   var u=g.relay.replace(/\/+$/,'')+'/?url='+encodeURIComponent(g.url);
   fetch(u).then(function(r){if(!r.ok)throw new Error('The relay said '+r.status);return r.text();}).then(function(txt){
     if(txt.indexOf('BEGIN:VCALENDAR')<0)throw new Error('That did not look like a calendar link.');
-    var w=gcWindow();g.events=gcExpand(parseICS(txt),w[0],w[1]);g.fetched=Date.now();
-    var keys={};g.events.forEach(function(e){keys[e.key]=1;});
-    gcStatus='Found '+g.events.length+' events. Updated just now.';save();render();
+    var w=gcWindow(),raw=parseICS(txt);g.events=gcExpand(raw,w[0],w[1]);g.fetched=Date.now();
+    var nm=(/X-WR-CALNAME:([^\r\n]*)/.exec(txt)||[])[1];
+    var ds=raw.map(function(e){return e.start.date;}).sort();
+    gcStatus='Calendar'+(nm?' \u201c'+nm.trim()+'\u201d':'')+' has '+raw.length+' event'+(raw.length===1?'':'s')+(raw.length?' (earliest '+shortDate(ds[0])+' '+ds[0].slice(0,4)+', latest '+shortDate(ds[ds.length-1])+' '+ds[ds.length-1].slice(0,4)+')':'')+'. '+g.events.length+' fall between '+shortDate(w[0])+' and '+shortDate(w[1])+'.';save();render();
   }).catch(function(err){gcStatus='Could not reach your calendar. '+(err&&err.message?err.message:'')+' Check the link and relay address in Settings.';render();});
 }
 function pickedOn(date){var g=state.gcal;if(!g||!g.events)return [];return g.events.filter(function(e){return e.date===date&&g.picked[e.key];});}
