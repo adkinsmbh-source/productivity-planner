@@ -1633,9 +1633,10 @@ function gcRefresh(){
   var g=gc();
   if(!g.url||!g.relay){gcStatus='Add your calendar link and relay address in Settings first.';render();return;}
   gcStatus='Checking your calendar…';render();
-  var u=g.relay.replace(/\/+$/,'')+'/?url='+encodeURIComponent(g.url);
+  var rl=g.relay.trim();if(!/^https?:\/\//i.test(rl))rl='https://'+rl;
+  var u=rl.replace(/\/+$/,'')+'/?url='+encodeURIComponent(g.url.trim());
   fetch(u).then(function(r){if(!r.ok)throw new Error('The relay said '+r.status);return r.text();}).then(function(txt){
-    if(txt.indexOf('BEGIN:VCALENDAR')<0)throw new Error('That did not look like a calendar link.');
+    if(txt.replace(/^\s+/,'').indexOf('BEGIN:VCALENDAR')!==0)throw new Error('The relay did not send back a calendar. Check the relay address and the secret link.');
     var w=gcWindow(),raw=parseICS(txt);g.events=gcExpand(raw,w[0],w[1]);g.fetched=Date.now();
     var nm=(/X-WR-CALNAME:([^\r\n]*)/.exec(txt)||[])[1];
     var ds=raw.map(function(e){return e.start.date;}).sort();
