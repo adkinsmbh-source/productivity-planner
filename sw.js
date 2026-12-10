@@ -1,6 +1,6 @@
 /* Planner service worker: caches the app so it opens offline.
    Bump CACHE when you ship a new version so everyone gets the update. */
-const CACHE = 'planner-v9-28';
+const CACHE = 'planner-v9-32';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
