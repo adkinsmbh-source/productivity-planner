@@ -1103,7 +1103,7 @@ function weekView(){
     list=list.filter(function(t){return !t.done;}).concat(list.filter(function(t){return t.done;}));
     var nd=list.filter(function(t){return t.done;}).length;
     var inp=h('input',{style:'flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);outline:none',placeholder:'Add task','aria-label':'Add task to '+DAYNAMES[parse(d).getDay()]});
-    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){var v=inp.value.trim();if(!v)return;newTask({title:v,day:d,area:isWorkDay(d)?'work':'life'});render();var el=document.querySelector('[aria-label="Add task to '+DAYNAMES[parse(d).getDay()]+'"]');if(el)el.focus();}});
+    inlineAdd(inp,function(v,keep){newTask({title:v,day:d,area:isWorkDay(d)?'work':'life'});render();if(keep){var el=document.querySelector('[aria-label="Add task to '+DAYNAMES[parse(d).getDay()]+'"]');if(el)el.focus();}});
     var col=h('div',{class:'wkcol'},
       h('div',{style:'padding:4px 4px 10px;flex:none'},
         h('div',{style:'display:flex;align-items:baseline;gap:8px'},h('span',{class:'d-md',style:'font-weight:'+(isT?600:500)},DAYNAMES[parse(d).getDay()]),h('span',{class:'micro',style:'color:'+(isT?'var(--ink)':'var(--ink-muted)')},(isT?'Today · ':'')+shortDate(d).toUpperCase()),h('span',{style:'flex:1'}),h('span',{class:'cs muted'},list.length?nd+' of '+list.length+' done':'Nothing planned')),
@@ -1160,8 +1160,7 @@ function homeView(){
       next?h('div',{},h('div',{style:'display:flex;align-items:center;gap:2px;margin-top:2px'},h('button',{class:'ttlbtn sm',style:'flex:none;font-weight:500',onclick:function(){ui.detail=next.id;render();}},next.title),elig.length>1?h('button',{class:'ibtn','aria-label':'Pick another task',title:'Pick another task',style:'width:22px;height:22px',onclick:function(){ui.nextIdx=(ui.nextIdx||0)+1;render();}},ic('swap','s14')):null),h('div',{class:'cs muted',style:'margin-top:2px'},whyNext(next))):
       h('div',{},h('div',{class:'sm',style:'font-weight:500;margin-top:2px'},'Nothing left for now'),h('div',{class:'cs muted',style:'margin-top:2px'},day.length?'Everything else is outside its hours, or done.':'Nothing is planned for today yet.'))),next?(state.focus&&state.focus.running?h('button',{class:'btn',onclick:function(){ui.fscreen='run';render();}},ic('timer'),'Back to focus'):h('button',{class:'btn c',onclick:function(){focusStart(next.id,state.settings.focusMins||25);}},ic('timer'),'Start focus')):null):null;
   var addIn=h('input',{class:'in',style:'height:32px;flex:1;min-width:0',placeholder:'Add a task to '+(isToday?'today':dl(date)),'aria-label':'Add a task'});
-  function quick(){var v=addIn.value.trim();if(!v)return;newTask({title:v,day:date,area:(isWorkDay(date)&&now>=S.workStart&&now<S.workEnd)?'work':'life'});addIn.value='';render();}
-  addIn.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();quick();}});
+  inlineAdd(addIn,function(v,keep){newTask({title:v,day:date,area:(isWorkDay(date)&&now>=S.workStart&&now<S.workEnd)?'work':'life'});render();if(keep){var el=document.querySelector('[aria-label="Add a task"]');if(el)el.focus();}});
   var title=DAYNAMES[D.getDay()],big=MON[D.getMonth()]+' '+D.getDate();
   var head=h('header',{style:'flex:1 1 100%;padding-bottom:12px;border-bottom:1px solid var(--hairline)'},
     h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:16px'},
@@ -1180,8 +1179,8 @@ function homeView(){
     h('div',{class:'cap',style:'margin-bottom:4px'},title),h('h1',{class:'d-xl'},big),
     homePrompt(isToday,now));
   var main=h('main',{style:'flex:999 1 560px;min-width:0;display:flex;flex-direction:column'},nextCard,
-    h('div',{style:'display:flex;align-items:center;gap:4px;margin-top:14px'},addIn,h('button',{class:'btn q',style:'flex:none;height:32px;padding:0 10px',title:'Add a task with When, Area, Deadline, Tag and Repeat',onclick:function(){addDialog('d:'+date);}},'Details')),
-    h('div',{class:'cs muted',style:'margin:4px 0 0 2px'},'Press Enter to add it to '+(isToday?'today':'that day')+', or use Details to set everything at once.'),
+    h('div',{style:'display:flex;align-items:center;gap:4px;margin-top:14px'},addIn,h('button',{class:'btn q',style:'flex:none;height:32px;padding:0 10px',title:'Add a task with When, Area, Deadline, Tag and Repeat',onmousedown:function(e){e.preventDefault();},onclick:function(){var v=addIn.value.trim();addIn.value='';addDialog('d:'+date,{title:v});}},'Details')),
+    h('div',{class:'cs muted',style:'margin:4px 0 0 2px'},'Press Enter or click away to add it to '+(isToday?'today':'that day')+'. Esc cancels. Details sets everything at once.'),
     carried.length?group('carried',carried.every(function(t){return t.day===addDays(TODAY,-1);})?'From yesterday':'Carried over','Decide before it can be Next up','var(--cabernet)',carried,false):null,
     group('work','Work','Workdays '+fmtMin(S.workStart).replace(':00','')+' to '+fmtMin(S.workEnd).replace(':00',''),'var(--olive-ink)',work,true)||h('span'),
     group('life','Life','Workdays after '+fmtMin(lifeFrom()).replace(':00',''),'var(--life-ink)',life,true)||h('span'),
@@ -1328,10 +1327,10 @@ function startView(){
         oRows.length?h('section',{style:'margin-top:14px'},smGroupHead('Overdue','Past their deadline',oRows.length,'var(--clay-ink)'),oRows.map(smLeftRow)):null));
     }
     var addIn=h('input',{class:'in',style:'height:32px;flex:1;min-width:0',placeholder:'Add a task to today','aria-label':'Add a task to today'});
-    addIn.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var v=addIn.value.trim();if(!v)return;var wk=isWorkDay(TODAY),n=nowMin(),S=state.settings;newTask({title:v,day:TODAY,area:wk&&n<S.workEnd?'work':'life'});render();var el=document.querySelector('[aria-label="Add a task to today"]');if(el)el.focus();}});
+    inlineAdd(addIn,function(v,keep){var wk=isWorkDay(TODAY),n=nowMin(),S=state.settings;newTask({title:v,day:TODAY,area:wk&&n<S.workEnd?'work':'life'});render();if(keep){var el=document.querySelector('[aria-label="Add a task to today"]');if(el)el.focus();}});
     left.push(h('div',{class:'sec',style:'margin-top:0'},ic('plus'),h('span',{class:'cap'},'Add to today'),h('span',{class:'rule'})),
-      h('div',{style:'display:flex;align-items:center;gap:4px;margin-top:10px'},addIn,h('button',{class:'btn q',style:'flex:none;height:32px;padding:0 10px',title:'Add a task with When, Area, Deadline, Tag and Repeat',onclick:function(){addDialog('d:'+TODAY);}},'Details')),
-      h('div',{class:'cs muted',style:'margin:4px 0 0 2px'},'Press Enter to add it to today, or use Details to set everything at once.'),
+      h('div',{style:'display:flex;align-items:center;gap:4px;margin-top:10px'},addIn,h('button',{class:'btn q',style:'flex:none;height:32px;padding:0 10px',title:'Add a task with When, Area, Deadline, Tag and Repeat',onmousedown:function(e){e.preventDefault();},onclick:function(){var v=addIn.value.trim();addIn.value='';addDialog('d:'+TODAY,{title:v});}},'Details')),
+      h('div',{class:'cs muted',style:'margin:4px 0 0 2px'},'Press Enter or click away to add it to today. Esc cancels. Details sets everything at once.'),
       h('div',{class:'sec',style:'margin-top:22px'},ic('inbox'),h('span',{class:'cap'},'From your week'),h('span',{class:'rule'})));
     function wasToday(t){var o=sm.orig[t.id];return o&&JSON.parse(o).day===TODAY;}
     function avail(t){return !t.done&&!wasToday(t)&&sm.carried.indexOf(t.id)<0&&sm.overdue.indexOf(t.id)<0;}
@@ -1573,10 +1572,10 @@ function planView(){
       h('div',{class:'sec',style:'margin-top:0'},h('span',{style:'color:var(--cabernet);display:inline-flex'},ic('arrow2')),h('span',{class:'cap',style:'color:var(--cabernet)'},pw>WEEK?'Still open this week':'From last week'),h('span',{class:'rule'}),h('span',{class:'mono muted'},String(lastRows.length))),
       h('div',{class:'cs muted',style:'margin-top:4px'},'Left open. Decide on each one: add it, give it a day, or let it go.'),lastRows.map(function(t){var o=JSON.parse(pl.orig[t.id]);return pwPullRow(t,{triage:true,when:o.day?dl(o.day):''});})));
     var addIn=h('input',{class:'in',style:'height:32px;flex:1;min-width:0',placeholder:'Add a task to this week','aria-label':'Add a task to this week'});
-    addIn.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var v=addIn.value.trim();if(!v)return;var t=newTask({title:v,area:''});pwAdd(t);var el=document.querySelector('[aria-label="Add a task to this week"]');if(el)el.focus();}});
+    inlineAdd(addIn,function(v,keep){var t=newTask({title:v,area:''});pwAdd(t);if(keep){var el=document.querySelector('[aria-label="Add a task to this week"]');if(el)el.focus();}});
     left.push(h('div',{class:'sec',style:'margin-top:0'},ic('plus'),h('span',{class:'cap'},'Add to this week'),h('span',{class:'rule'})),
-      h('div',{style:'display:flex;align-items:center;gap:4px;margin-top:10px'},addIn,h('button',{class:'btn q',style:'flex:none;height:32px;padding:0 10px',onclick:function(){addDialog(pw>WEEK?'b:2w':'any');}},'Details')),
-      h('div',{class:'cs muted',style:'margin:4px 0 0 2px'},'Press Enter to add it to this week, or use Details to set everything at once.'),
+      h('div',{style:'display:flex;align-items:center;gap:4px;margin-top:10px'},addIn,h('button',{class:'btn q',style:'flex:none;height:32px;padding:0 10px',onmousedown:function(e){e.preventDefault();},onclick:function(){var v=addIn.value.trim();addIn.value='';addDialog(pw>WEEK?'b:2w':'any',{title:v});}},'Details')),
+      h('div',{class:'cs muted',style:'margin:4px 0 0 2px'},'Press Enter or click away to add it to this week. Esc cancels. Details sets everything at once.'),
       h('div',{class:'sec',style:'margin-top:22px'},ic('inbox'),h('span',{class:'cap'},'Choose from'),h('span',{class:'rule'})));
     function orig(t){var o=pl.orig[t.id];return o?JSON.parse(o):t;}
     var hk=HORIZONS.map(function(x){return x[0];});
