@@ -1172,6 +1172,16 @@ function wkCard(t,dayDate,small){
   }
   return card;
 }
+/* Home > Week: open scrolled so today is the left column; past days stay a scroll away. Keeps your own scroll position across redraws. */
+function wkScroller(cols,mon){
+  var sc=h('div',{class:'wkcols',onscroll:function(e){ui.wkScroll=e.target.scrollLeft;ui.wkScrollFor=mon;}},cols);
+  requestAnimationFrame(function(){
+    if(ui.wkScrollFor===mon&&ui.wkScroll!=null){sc.scrollLeft=ui.wkScroll;return;}
+    var c=mon===WEEK?sc.querySelector('[data-d="'+TODAY+'"]'):null;
+    sc.scrollLeft=c?Math.max(0,c.getBoundingClientRect().left-sc.getBoundingClientRect().left+sc.scrollLeft):0;ui.wkScroll=sc.scrollLeft;ui.wkScrollFor=mon;
+  });
+  return sc;
+}
 function weekView(){
   var mon=ui.wkMon||WEEK,end=addDays(mon,6),a=parse(mon),b=parse(end);
   var range=MON[a.getMonth()].slice(0,3)+' '+a.getDate()+' to '+MON[b.getMonth()].slice(0,3)+' '+b.getDate();
@@ -1181,7 +1191,7 @@ function weekView(){
     var nd=list.filter(function(t){return t.done;}).length;
     var inp=h('input',{style:'flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);outline:none',placeholder:'Add task','aria-label':'Add task to '+DAYNAMES[parse(d).getDay()]});
     inlineAdd(inp,function(v,keep){newTask({title:v,day:d,area:isWorkDay(d)?'work':'life'});render();if(keep){var el=document.querySelector('[aria-label="Add task to '+DAYNAMES[parse(d).getDay()]+'"]');if(el)el.focus();}});
-    var col=h('div',{class:'wkcol'},
+    var col=h('div',{class:'wkcol','data-d':d},
       h('div',{style:'padding:4px 4px 10px;flex:none'},
         h('div',{style:'display:flex;align-items:baseline;gap:8px'},h('span',{class:'d-md',style:'font-weight:'+(isT?600:500)},DAYNAMES[parse(d).getDay()]),h('span',{class:'micro',style:'color:'+(isT?'var(--ink)':'var(--ink-muted)')},(isT?'Today · ':'')+shortDate(d).toUpperCase()),h('span',{style:'flex:1'}),h('span',{class:'cs muted'},list.length?nd+' of '+list.length+' done':'Nothing planned')),
         h('div',{class:'bar',style:'margin-top:8px'},h('i',{style:'width:'+(list.length?Math.round(nd/list.length*100):0)+'%'})),
@@ -1211,7 +1221,7 @@ function weekView(){
       h('button',{class:'ibtn','aria-label':'Previous week',onclick:function(){ui.wkMon=addDays(mon,-7);render();}},ic('chevL','')),
       h('button',{class:'ibtn','aria-label':'Next week',onclick:function(){ui.wkMon=addDays(mon,7);render();}},ic('chevR','')),
       h('button',{class:'chip'+(blOpen?' on':''),style:'margin-left:8px',onclick:function(){ui.wkBl=!blOpen;render();}},ic('inbox'),'Unscheduled',h('span',{class:'muted','aria-hidden':'true'},'·'),h('span',{class:'mono muted'},String(blCount)))),
-    h('div',{class:'wkbody'},h('div',{class:'wkcols'},cols),panel));
+    h('div',{class:'wkbody'},wkScroller(cols,mon),panel));
 }
 function homeView(){
   if(ui.homeMode==='week')return weekView();
