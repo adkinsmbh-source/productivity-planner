@@ -367,7 +367,7 @@ function fromV8(s){
   var n=blank();
   n.tags=(s.tags||[]).map(function(t){return {id:t.id,name:t.name,icon:t.icon,archived:!!t.archived};});
   n.tasks=(s.tasks||[]).map(function(t){return {id:t.id||nid(),title:t.title||'Untitled task',area:t.scope==='work'?'work':'life',tag:t.tag||'',day:t.day||null,backlog:bmap(t.backlog),done:!!t.done,doneAt:t.doneAt||null,focus:!!t.focus,notes:t.notes||'',deadline:'',repeat:t.repeat||'',repeatDays:t.repeatDays||null,spawned:!!t.spawned,subs:(t.subs||[]).map(function(x){return {id:x.id||nid(),text:x.text,done:!!x.done};}),rolled:!!t.rolled,showFrom:t.showFrom||null,project:t.project||''};});
-  if(s.gcal)n.gcal={url:s.gcal.url||'',relay:s.gcal.relay||'',picked:s.gcal.picked||{},always:s.gcal.always||{},events:s.gcal.events||[],fetched:s.gcal.fetched};
+  if(s.gcal)n.gcal={url:s.gcal.url||'',relay:s.gcal.relay||'',name:s.gcal.name||'',extra:s.gcal.extra||[],picked:s.gcal.picked||{},always:s.gcal.always||{},events:s.gcal.events||[],fetched:s.gcal.fetched};
   if(s.remind)n.remind=s.remind;
   var keep=JSON.parse(JSON.stringify(s));delete keep.tasks;delete keep.tags;delete keep.gcal;
   n.legacy=keep;n.imported={from:'v8',at:Date.now()};
@@ -850,7 +850,7 @@ function captureButton(){
 
 /* ===== Google Calendar (carried over from v8) ===== */
 var BYD=['MO','TU','WE','TH','FR','SA','SU'];
-function gc(){var g=state.gcal;if(typeof g.url!=='string')g.url='';if(typeof g.relay!=='string')g.relay='';g.picked=g.picked||{};g.always=g.always||{};g.events=g.events||[];return g;}
+function gc(){var g=state.gcal;if(typeof g.url!=='string')g.url='';if(typeof g.relay!=='string')g.relay='';g.picked=g.picked||{};g.extra=g.extra||[];g.always=g.always||{};g.events=g.events||[];return g;}
 function gcUnfold(t){return t.replace(/\r?\n[ \t]/g,'').split(/\r?\n/);}
 function gcProp(line){var i=line.indexOf(':');if(i<0)return null;var head=line.slice(0,i),val=line.slice(i+1),parts=head.split(';'),par={};parts.slice(1).forEach(function(x){var k=x.split('=');par[k[0].toUpperCase()]=(k[1]||'').replace(/"/g,'');});return {name:parts[0].toUpperCase(),par:par,val:val};}
 function gcUnesc(v){return String(v||'').replace(/\\n/gi,' ').replace(/\\,/g,',').replace(/\;/g,';').replace(/\\\\/g,'\\');}
@@ -931,14 +931,20 @@ function gcRefresh(quiet){
   if(!g.url||!g.relay){if(!quiet){gcStatus='Add your calendar link and relay address in Settings first.';render();}return;}
   if(!quiet){gcStatus='Checking your calendar…';render();}
   var rl=g.relay.trim();if(!/^https?:\/\//i.test(rl))rl='https://'+rl;
-  var u=rl.replace(/\/+$/,'')+'/?url='+encodeURIComponent(g.url.trim());
-  fetch(u).then(function(r){if(!r.ok)throw new Error('The relay said '+r.status);return r.text();}).then(function(txt){
-    if(txt.replace(/^\s+/,'').indexOf('BEGIN:VCALENDAR')!==0)throw new Error('The relay did not send back a calendar. Check the relay address and the secret link.');
-    var w=gcWindow(),raw=parseICS(txt);g.events=gcExpand(raw,w[0],w[1]);g.fetched=Date.now();
-    var nm=(/X-WR-CALNAME:([^\r\n]*)/.exec(txt)||[])[1];
-    gcStatus='';
+  var cals=[{id:'',name:g.name||'Main calendar',url:g.url}].concat(g.extra.filter(function(c){return c.url&&c.url.trim();}).map(function(c){return {id:c.id+':',name:c.name||'Calendar',url:c.url};}));
+  var w=gcWindow(),all=[],errs=[];
+  Promise.all(cals.map(function(c){
+    var u=rl.replace(/\/+$/,'')+'/?url='+encodeURIComponent(c.url.trim());
+    return fetch(u).then(function(r){if(!r.ok)throw new Error('The relay said '+r.status);return r.text();}).then(function(txt){
+      if(txt.replace(/^\s+/,'').indexOf('BEGIN:VCALENDAR')!==0)throw new Error('The relay did not send back a calendar. Check the relay address and the secret link.');
+      gcExpand(parseICS(txt),w[0],w[1]).forEach(function(e){if(c.id){e.uid=c.id+e.uid;e.key=c.id+e.key;}e.cal=c.name;all.push(e);});
+    }).catch(function(err){errs.push(c.name+': '+(err&&err.message?err.message:'could not load'));});
+  })).then(function(){
+    if(errs.length===cals.length){gcStatus='Could not reach your calendar. '+errs[0]+' Check the link and relay address in Settings.';if(!quiet)render();return;}
+    g.events=all;g.fetched=Date.now();
+    gcStatus=errs.length?'Some calendars did not load. '+errs.join(' '):'';
     save();if(!quiet||!(ui.menu||ui.pop||ui.detail||modalEl.className))render();
-  }).catch(function(err){if(!quiet){gcStatus='Could not reach your calendar. '+(err&&err.message?err.message:'')+' Check the link and relay address in Settings.';render();}});
+  });
 }
 function pickedOn(date){var g=state.gcal;if(!g||!g.events)return [];return g.events.filter(function(e){return e.date===date&&(g.picked[e.key]||(g.always&&g.always[e.uid]));});}
 function fmtMin(m){var hh=Math.floor(m/60),mm=m%60;return ((hh+11)%12+1)+(mm?':'+pad2(mm):'')+(hh<12?' am':' pm');}
@@ -964,6 +970,7 @@ function openPicker(){
       mine.length?h('div',{style:'display:flex;gap:12px'},h('button',{class:'btn q',onclick:function(){mine.forEach(function(e){g.picked[e.key]=true;});save();mount();}},'Choose all shown'),h('button',{class:'btn q',onclick:function(){mine.forEach(function(e){delete g.picked[e.key];});save();mount();}},'Clear shown')):null,
       h('div',{style:'max-height:340px;overflow:auto'},mine.length?mine.map(function(e){var al=!!g.always[e.uid];
         return h('label',{style:'display:flex;align-items:center;gap:10px;min-height:32px;border-bottom:1px solid var(--hairline);cursor:pointer'},h('input',{type:'checkbox',checked:isOn(e),disabled:al,onchange:function(ev){if(ev.target.checked)g.picked[e.key]=true;else delete g.picked[e.key];save();mount();}}),h('span',{class:'cs muted',style:'min-width:104px'},shortDate(e.date)+' · '+(e.allDay?'all day':fmtMin(toMin(e.time)))),h('span',{class:'sm',style:'flex:1'},e.title),
+          g.extra.length&&e.cal?h('span',{class:'cs muted'},e.cal):null,
           reps[e.uid]>1?h('button',{type:'button',class:'chip'+(al?' on':''),title:al?'Always shown, every time it repeats. Click to stop.':'Show every time this event repeats, including future ones',style:'height:24px',onclick:function(ev){ev.preventDefault();if(al)delete g.always[e.uid];else g.always[e.uid]=true;save();mount();}},al?'Always shown':'Always show'):null);}):h('div',{class:'cs muted',style:'padding:12px 0'},g.fetched?'No more events through '+shortDate(endD)+'.':'')),
       g.fetched?h('div',{},h('button',{class:'btn q',onclick:function(){ui.gcWeeks=(ui.gcWeeks||0)+1;mount();}},'Show another week'),wks?h('button',{class:'btn q',onclick:function(){ui.gcWeeks=0;mount();}},'Back to this week'):null):null,
       h('div',{class:'dlgfoot'},h('button',{class:'btn c',onclick:closeModal},'Done')));
@@ -2464,9 +2471,15 @@ function settingsView(){
         open?h('div',{class:'card',style:'margin:8px 0 8px 40px;padding:10px'},iconPicker(g.icon,function(k){g.icon=k;ui.iconFor=null;save();render();})):null);}),
       h('button',{class:'btn',style:'margin-top:8px',onclick:function(){state.tags.push({id:nid(),name:'New tag',icon:newTagIcon(),archived:false});save();render();}},ic('plus'),'Add a tag'));
   }else if(P==='cal'){
-    body=h('div',{class:'stackc',style:'margin-top:14px'},h('p',{class:'cs muted',style:'margin:0'},'Your private calendar link and relay address. They feed the timeline on Home. Only the events you choose show up.'),
+    body=h('div',{class:'stackc',style:'margin-top:14px'},h('p',{class:'cs muted',style:'margin:0'},'Your private calendar links and one relay address. They feed the timeline on Home. Only the events you choose show up.'),
       h('label',{class:'fld'},h('span',{class:'micro'},'Secret iCal link'),h('input',{class:'in',value:gc.url,autocomplete:'off',oninput:function(e){gc.url=e.target.value.trim();save();}})),
       h('label',{class:'fld'},h('span',{class:'micro'},'Relay address'),h('input',{class:'in',value:gc.relay,autocomplete:'off',oninput:function(e){gc.relay=e.target.value.trim();save();}})),
+      h('label',{class:'fld'},h('span',{class:'micro'},'Name for this calendar'),h('input',{class:'in',placeholder:'Main calendar',value:gc.name||'',oninput:function(e){gc.name=e.target.value;save();}})),
+      (gc.extra||[]).map(function(c){return h('div',{class:'card',style:'padding:12px;display:flex;flex-direction:column;gap:10px'},
+        h('label',{class:'fld'},h('span',{class:'micro'},'Name'),h('input',{class:'in',placeholder:'Work',value:c.name||'',oninput:function(e){c.name=e.target.value;save();}})),
+        h('label',{class:'fld'},h('span',{class:'micro'},'Secret iCal link'),h('input',{class:'in',value:c.url||'',autocomplete:'off',oninput:function(e){c.url=e.target.value.trim();save();}})),
+        h('div',{},h('button',{class:'btn q',onclick:function(){var n=Object.keys(gc.picked||{}).filter(function(k){return k.indexOf(c.id+':')===0;}).length;gc.extra=gc.extra.filter(function(x){return x!==c;});gc.events=(gc.events||[]).filter(function(e){return e.key.indexOf(c.id+':')!==0;});Object.keys(gc.picked||{}).forEach(function(k){if(k.indexOf(c.id+':')===0)delete gc.picked[k];});Object.keys(gc.always||{}).forEach(function(k){if(k.indexOf(c.id+':')===0)delete gc.always[k];});save();render();}},'Remove this calendar')));}),
+      h('div',{},h('button',{class:'btn q',onclick:function(){gc.extra=gc.extra||[];gc.extra.push({id:'c'+nid(),name:'',url:''});save();render();}},ic('plus'),'Add another calendar')),
       h('div',{class:'chips'},h('button',{class:'btn',onclick:function(){gcRefresh();}},ic('reset'),'Load my events'),h('button',{class:'btn',onclick:openPicker},ic('calendar'),'Choose events')),
       gcStatus?h('p',{class:'cs',style:'color:var(--cabernet);margin:0',role:'status'},gcStatus):null,
       h('p',{class:'cs muted',style:'margin:0'},(gc.events||[]).length+' events saved, '+Object.keys(gc.picked||{}).length+' chosen. Anyone with the secret link can read that calendar, so keep it private.'));
