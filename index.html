@@ -1512,7 +1512,7 @@ function wuRow(t){
     kids.push(h('button',{class:'ibtn','aria-label':'Undo',title:'Undo',onclick:function(){smRestoreFrom(wu.orig,t.id);render();}},ic('reset')));
   }else if(!isDone){
     kids.push(h('button',{class:'ibtn','aria-label':'Move to tomorrow',title:'Move to tomorrow',onclick:toTomorrow},ic('arrow')));
-    kids.push(h('button',{class:'ibtn','aria-label':'Schedule the work',title:'Schedule the work: give it a day, or move it out of the way','aria-haspopup':'menu',onclick:function(e){e.stopPropagation();wu.open=wu.open===t.id?null:t.id;wu.bl=false;render();}},whenIc(t)));
+    kids.push(h('button',{class:'ibtn','aria-label':'Schedule the work',title:'Schedule the work: give it a day, or move it out of the way','aria-haspopup':'menu',onclick:function(e){e.stopPropagation();wu.open=wu.open===t.id?null:t.id;wu.bl=false;render();}},whenIc(t,true)));
     kids.push(h('button',{class:'ibtn','aria-label':'Archive',title:'Archive',onclick:function(){askArchive(t,function(){wuSet(t,function(){applyMove(t,{archive:1});});});}},ic('archive')));
   }
   if(wu.open===t.id){
@@ -1759,7 +1759,7 @@ function rvRow(t){
     h('span',{class:'sm',style:'flex:1;min-width:0;text-decoration:'+(isDone?'line-through':'none')+';color:'+(isDone||d?'var(--ink-muted)':'var(--ink)')},t.title));
   if(d)kids.push(decTag(d[0],d[1],d[2]),h('button',{class:'ibtn','aria-label':'Undo',title:'Undo',onclick:function(){smRestoreFrom(rv.orig,t.id);render();}},ic('reset')));
   else if(!isDone)kids.push(h('button',{class:'ibtn','aria-label':'Move to next week',title:'Move to next week',onclick:function(){set(function(){rvNextWeek(t);});}},ic('arrow2')),
-    h('button',{class:'ibtn','aria-label':'Schedule the work',title:'Schedule the work: give it a day, or move it out of the way','aria-haspopup':'menu',onclick:function(e){e.stopPropagation();rv.open=rv.open===t.id?null:t.id;rv.bl=false;render();}},whenIc(t)),
+    h('button',{class:'ibtn','aria-label':'Schedule the work',title:'Schedule the work: give it a day, or move it out of the way','aria-haspopup':'menu',onclick:function(e){e.stopPropagation();rv.open=rv.open===t.id?null:t.id;rv.bl=false;render();}},whenIc(t,true)),
     h('button',{class:'ibtn','aria-label':'Archive',title:'Archive',onclick:function(){askArchive(t,function(){set(function(){applyMove(t,{archive:1});});});}},ic('archive')));
   if(rv.open===t.id){
     var m;
@@ -1957,7 +1957,7 @@ function habitDetail(hb){
     var mon=addDays(m0,7*i),mm=parse(mon).getMonth(),lab=mm!==lastM?MON[mm].slice(0,3):'';lastM=mm;
     var cells=[0,1,2,3,4,5,6].map(function(d){
       var dt=addDays(mon,d),on=!!log[dt],fut=dt>TODAY,before=dt<since&&!on,isT=dt===TODAY;
-      return h('span',{title:shortDate(dt)+(on?': done':fut?'':': not done'),style:'width:16px;height:16px;border-radius:3px;box-sizing:border-box;display:block;background:'+(on?t[0]:'transparent')+';border:1px solid '+(on?t[2]:'var(--hairline-strong)')+';opacity:'+(fut||before?0.35:1)+(isT?';box-shadow:0 0 0 2px var(--ink)':'')});
+      return h(fut?'span':'button',{type:fut?undefined:'button','aria-label':fut?undefined:shortDate(dt)+(on?', done. Tap to undo':', not done. Tap to mark done'),onclick:fut?undefined:function(){hToggle(hb,dt);},title:shortDate(dt)+(on?': done':fut?'':': not done'),style:'padding:0;cursor:'+(fut?'default':'pointer')+';width:16px;height:16px;border-radius:3px;box-sizing:border-box;display:block;background:'+(on?t[0]:'transparent')+';border:1px solid '+(on?t[2]:'var(--hairline-strong)')+';opacity:'+(fut||before?0.35:1)+(isT?';box-shadow:0 0 0 2px var(--ink)':'')});
     });
     cols.push(h('div',{style:'display:flex;flex-direction:column;gap:3px;align-items:center'},h('span',{class:'cs muted',style:'height:14px;line-height:14px;font-size:10px;white-space:nowrap;align-self:flex-start'},lab),cells));
   }
@@ -1985,7 +1985,7 @@ function habitDetail(hb){
           stat('Best streak',best+(best===1?' week':' weeks'))),
         h('div',{class:'cs muted',style:'margin:14px 0 6px'},'Last 12 weeks'),
         h('div',{style:'display:flex;gap:4px;align-items:flex-start;overflow-x:auto;padding-bottom:4px'},rowLab,cols),
-        h('div',{class:'cs muted',style:'margin-top:6px'},'A filled square is a day you did it. Today has a dark outline.')))));
+        h('div',{class:'cs muted',style:'margin-top:6px'},'A filled square is a day you did it. Tap a past square to add or remove a day. Today has a dark outline.')))));
 }
 function renameIdentity(oldN,newN){
   newN=(newN||'').trim();if(!newN||newN===oldN)return;
@@ -2147,7 +2147,7 @@ function newObjDialog(){
 }
 /* #23: what is left in a project, what is next, and how many are past their deadline */
 /* One icon for "this row has a time"; clay alert for "scheduled after its deadline" or "past a deadline" */
-function whenIc(t){var i=ic(t.anchor?'calcheck':'calendar');if(t.anchor){i.style.color='var(--cabernet)';i.title='Time: '+anchorLabel(t.anchor);}return i;}
+function whenIc(t,plain){var i=ic(t.anchor&&!plain?'calcheck':'calendar');if(t.anchor&&!plain){i.style.color='var(--cabernet)';i.title='Time: '+anchorLabel(t.anchor);}return i;}
 function lateSched(t){return !!(t&&!t.done&&t.deadline&&t.day&&t.day>t.deadline);}
 function alertMark(msg,extra){return h('span',{role:'img',tabindex:'0',title:msg,'aria-label':msg,class:'alertmark',style:'align-self:center;display:inline-flex;flex:none;color:var(--clay-ink);cursor:default'+(extra||''),onclick:function(e){e.stopPropagation();note(msg);}},ic('alert'));}
 function msMark(t){return t.milestone&&!t.done?h('span',{role:'img',class:'msmark','aria-label':'Milestone',title:'Milestone',style:'align-self:center;display:inline-flex;flex:none;color:var(--cabernet)'},ic('flag')):null;}
