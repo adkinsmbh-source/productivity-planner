@@ -526,12 +526,12 @@ function moveMenu(){
     else kids.push(calGrid(t.day&&t.day>addDays(WEEK,6)?t.day:'',function(v){moveTo(t,{day:v},'Moved to '+shortDate(v)+(t.deadline&&v>t.deadline?'. That’s after its deadline ('+shortDate(t.deadline)+')':''));},render,addDays(WEEK,7),t.deadline||''));
   }else{
     if(ui.menu.undo){kids.push(it('Undo',ic('reset'),function(){var f=ui.menu.undo;ui.menu=null;f();}));kids.push(h('div',{class:'sep'}));}
-    if(ui.menu.home){kids.push(it('Time',h('span',{style:'display:inline-flex;align-items:center;gap:6px'},t.anchor?h('span',{class:'cs muted'},t.anchor.k==='event'?'After '+t.anchor.v:t.anchor.v):null,ic('chevR')),function(){ui.menu.sub='time';render();},'',false));kids.push(h('div',{class:'sep'}));}
     kids.push(h('div',{class:'cap',style:'padding:8px 12px 2px'},'Schedule the work'));
     var pwk=ui.menu.wk||(state.view==='plan'&&ui.pw?ui.pw:WEEK),later=pwk>WEEK;
     [0,1,2,3,4,5,6].map(function(i){return addDays(pwk,i);}).forEach(function(d){if(d<TODAY)return;kids.push(it(DAYNAMES[parse(d).getDay()]+(d===TODAY?' (today)':''),shortDate(d),function(){moveTo(t,{day:d},'Moved to '+dl(d));},'',t.day===d&&!t.backlog));});
     kids.push(it(later?'Any day next week':'Any day this week','no day yet',function(){moveTo(t,{any:1},later?'Moved to next week':'Moved to any day this week');},'',!t.day&&!t.backlog&&!t.captured&&(later?t.showFrom===pwk:k==='week')));
     kids.push(h('div',{class:'sep'}));
+    if(ui.menu.home){kids.push(it('Time',h('span',{style:'display:inline-flex;align-items:center;gap:6px'},t.anchor?h('span',{class:'cs muted'},t.anchor.k==='event'?'After '+t.anchor.v:t.anchor.v):null,ic('chevR')),function(){ui.menu.sub='time';render();},'',false));kids.push(h('div',{class:'sep'}));}
     kids.push(it('Backlog',ic('chevR'),function(){ui.menu.sub='bl';render();}));
     kids.push(it('Pick a later date',ic('chevR'),function(){ui.menu.sub='date';ui.calOff=0;render();}));
     kids.push(it('Archive',null,function(){askArchive(t,function(){moveTo(t,{archive:1},'Archived');});},'let'));
@@ -2553,7 +2553,7 @@ function settingsView(){
       h('div',{class:'chips'},h('button',{class:'btn',onclick:function(){download('planner-backup-'+TODAY+'.json',JSON.stringify(state,null,1));}},ic('arrow'),'Save a backup'),h('button',{class:'btn',onclick:function(){f.click();}},ic('reset'),'Restore from a file'),f),
       state.imported?h('p',{class:'cs muted',style:'margin:0'},'Imported from v8 on '+shortDate(iso(new Date(state.imported.at)))+'. The wellness wheel, reflections and old habits are kept safely in your data for later.'):null);
   }
-  return h('div',{style:'max-width:640px;margin:0 auto'},head,body,P?null:h('p',{class:'cs muted',style:'margin:24px 0 0'},'Build 53'));
+  return h('div',{style:'max-width:640px;margin:0 auto'},head,body,P?null:h('p',{class:'cs muted',style:'margin:24px 0 0'},'Build 54'));
 }
 
 /* ===== Reminders ===== */
