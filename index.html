@@ -258,8 +258,6 @@ select.in{padding-right:4px}
 
 /* Filled warning triangle, so it reads in clay (outline icons are too faint). Drawn by us. */
 .i-alert{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2.6 23 21.4H1zM10.9 9h2.2l-.4 6.2h-1.4zM12 16.6a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z'/%3E%3C/svg%3E")}
-.chip.calday.late{position:relative}
-.chip.calday.late::after{content:'';position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--clay-ink)}
 .i-remind{--m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='3%205%2094%2094'%3E%3Cpath%20d='M13.23,71.39c13.89,6.34,29.54,25,29.7,25.17A4,4,0,0,0,46,98H90a4,4,0,0,0,4-4V60.21A19.62,19.62,0,0,0,81.55,42,185,185,0,0,0,58,34.78V30h8A12,12,0,0,0,66,6a15.85,15.85,0,0,0-9.14,2.9,11.85,11.85,0,0,0-21.6.1A15.88,15.88,0,0,0,26,6a12,12,0,0,0,0,24h8V53.88a55.58,55.58,0,0,0-12.7-5.49,11.73,11.73,0,0,0-10.46,1.83A11.86,11.86,0,0,0,6,59.84v.62A12,12,0,0,0,13.23,71.39ZM66,14a4,4,0,0,1,0,8H58A8,8,0,0,1,66,14Zm-24,.43a4.34,4.34,0,0,1,3.3-4.37A4,4,0,0,1,50,14v8H42ZM22,18a4,4,0,0,1,4-4,8,8,0,0,1,8,8H26A4,4,0,0,1,22,18ZM14,59.84a4,4,0,0,1,1.61-3.2A3.78,3.78,0,0,1,19,56c4.84,1.47,11.59,4.18,16.19,8.79A4,4,0,0,0,42,62V30h8v8a4,4,0,0,0,3.21,3.92,179.16,179.16,0,0,1,25.47,7.49A11.6,11.6,0,0,1,86,60.21V90H47.84c-4.16-4.76-18-19.82-31.28-25.88A4.11,4.11,0,0,1,14,60.46Z'/%3E%3C/svg%3E")}
 .pbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 14px;padding:8px 12px;border-radius:3px;background:var(--mauve-tint);box-shadow:inset 3px 0 0 var(--cabernet)}
 .i-info{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' stroke-linejoin='miter'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.2v.1'/%3E%3C/svg%3E")}
@@ -289,6 +287,11 @@ select.in{padding-right:4px}
 .trow,.hrow{container-type:inline-size}
 @container (max-width:600px){.trow .ctx{display:none}}
 @container (max-width:480px){.trow .rarea{display:none}.hrow .chip .lim{display:none}}
+
+/* Deadline day in pickers: small bell, one hover line (replaces the dot rule and paragraph) */
+.chip.calday.dlday{position:relative}
+.dlbell{position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--clay-ink)}
+.calhint{padding:0 10px 8px;min-height:20px;color:var(--clay-ink)}
 
 </style>
 </head>
@@ -679,12 +682,20 @@ function calGrid(selected,pick,after,min,late){
   var off=ui.calOff||0,b=parse(selected||min||TODAY),first=new Date(b.getFullYear(),b.getMonth()+off,1);
   var start=new Date(first.getFullYear(),first.getMonth(),1-((first.getDay()+6)%7)),cells=[];
   ['M','T','W','T','F','S','S'].forEach(function(x){cells.push(h('span',{class:'micro calhead','aria-hidden':'true'},x));});
+  var hint=late?h('div',{class:'cs calhint',role:'status','aria-live':'polite'},''):null;
+  function say(txt){return function(){if(hint)hint.textContent=txt;};}
+  function askLate(v,go){
+    openModal(h('div',{class:'addcard',onclick:function(e){e.stopPropagation();}},
+      h('span',{class:'cap'},'After the deadline'),
+      h('p',{class:'sm',style:'margin:0'},dl(v)+' is after the deadline ('+shortDate(late)+'). Pick it anyway?'),
+      h('div',{class:'dlgfoot'},h('button',{class:'btn q',onclick:closeModal},'Choose another day'),h('button',{class:'btn c',onclick:function(){closeModal();go();}},'Pick it anyway'))));
+  }
   for(var i=0;i<42;i++){var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),v=iso(d),other=d.getMonth()!==first.getMonth(),dis=!!(min&&v<min);
-    cells.push(h('button',{type:'button',class:'chip calday'+(selected===v?' on':'')+(v===TODAY?' today':'')+(other||dis?' out':'')+(late&&v>late&&!dis?' late':''),'data-date':v,'aria-label':dl(v)+(v===TODAY?', today':''),'aria-disabled':String(dis),'aria-current':v===TODAY?'date':'false',onclick:function(v,dis){return function(e){e.stopPropagation();if(!dis)pick(v);};}(v,dis)},String(d.getDate())));}
+    cells.push(h('button',{type:'button',class:'chip calday'+(selected===v?' on':'')+(v===TODAY?' today':'')+(other||dis?' out':'')+(late&&v===late?' dlday':''),'data-date':v,'aria-label':dl(v)+(v===TODAY?', today':'')+(late&&v===late?', deadline':late&&v>late&&!dis?', after the deadline':''),onmouseenter:late&&(v===late||(!dis&&v>late))?say(v===late?'Deadline: '+shortDate(late):'After the deadline ('+shortDate(late)+')'):null,onfocus:late&&(v===late||(!dis&&v>late))?say(v===late?'Deadline: '+shortDate(late):'After the deadline ('+shortDate(late)+')'):null,onmouseleave:late?say(''):null,onblur:late?say(''):null,'aria-disabled':String(dis),'aria-current':v===TODAY?'date':'false',onclick:function(v,dis){return function(e){e.stopPropagation();if(dis)return;if(late&&v>late)askLate(v,function(){pick(v);});else pick(v);};}(v,dis)},String(d.getDate()),late&&v===late?h('span',{class:'dlbell','aria-hidden':'true'}):null));}
   return h('div',{class:'cal'},
     h('div',{style:'display:flex;align-items:center;gap:4px;padding:4px 8px'},h('button',{type:'button',class:'ibtn','aria-label':'Previous month',onclick:function(e){e.stopPropagation();ui.calOff=off-1;after();}},ic('chevL')),h('span',{class:'sm',style:'flex:1;text-align:center;font-weight:500'},MON[first.getMonth()]+' '+first.getFullYear()),h('button',{type:'button',class:'ibtn','aria-label':'Next month',onclick:function(e){e.stopPropagation();ui.calOff=off+1;after();}},ic('chevR'))),
     h('div',{style:'display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 8px 8px;text-align:center'},cells),
-    late?h('div',{class:'cs',style:'padding:0 10px 8px;color:var(--clay-ink)'},'Days with a dot are after the deadline ('+shortDate(late)+'). You can still pick one.'):null);
+    hint);
 }
 var REPS=[['','Does not repeat'],['daily','Every day'],['weekdays','Weekdays'],['weekly','Every week, any day'],['days','Certain days']];
 function repText(t){
@@ -2542,7 +2553,7 @@ function settingsView(){
       h('div',{class:'chips'},h('button',{class:'btn',onclick:function(){download('planner-backup-'+TODAY+'.json',JSON.stringify(state,null,1));}},ic('arrow'),'Save a backup'),h('button',{class:'btn',onclick:function(){f.click();}},ic('reset'),'Restore from a file'),f),
       state.imported?h('p',{class:'cs muted',style:'margin:0'},'Imported from v8 on '+shortDate(iso(new Date(state.imported.at)))+'. The wellness wheel, reflections and old habits are kept safely in your data for later.'):null);
   }
-  return h('div',{style:'max-width:640px;margin:0 auto'},head,body);
+  return h('div',{style:'max-width:640px;margin:0 auto'},head,body,P?null:h('p',{class:'cs muted',style:'margin:24px 0 0'},'Build 53'));
 }
 
 /* ===== Reminders ===== */
