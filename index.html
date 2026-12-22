@@ -285,6 +285,11 @@ select.in{padding-right:4px}
 .trg{container-type:inline-size}
 @container (max-width:480px){.dnote{display:none}}
 
+/* Narrow rows (#40/#42): rows answer to their own width. Notes go first, then the area label, then chip text becomes icon-only. */
+.trow,.hrow{container-type:inline-size}
+@container (max-width:600px){.trow .ctx{display:none}}
+@container (max-width:480px){.trow .rarea{display:none}.hrow .chip .lim{display:none}}
+
 </style>
 </head>
 <body>
@@ -561,7 +566,7 @@ function taskRow(t,k){
     t.obj&&objOf(t.obj)?h('span',{class:'cs muted',style:'align-self:center;display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'},ic('target'),objOf(t.obj).title):null));
   kids.push(h('span',{class:'cs',style:'width:64px;text-align:right;color:var(--clay-ink);font-weight:'+(dueNow?'600':'400'),title:t.deadline?'Deadline':''},t.deadline&&k!=='done'?shortDate(t.deadline):''));
   if(k!=='done'&&k!=='arch')kids.push(h('span',{class:'cs ctx',style:'color:'+(t.captured&&k==='week'?'var(--cabernet)':'var(--ink-muted)')},ui.group==='when'?'':ctxOf(t,k)));
-  kids.push(h('span',{class:'micro',style:'color:var(--ink-muted);width:36px;text-align:right'},t.area==='work'?'Work':t.area==='life'?'Life':''));
+  kids.push(h('span',{class:'micro rarea',style:'color:var(--ink-muted);width:36px;text-align:right'},t.area==='work'?'Work':t.area==='life'?'Life':''));
   if(k==='week'||k==='bl')kids.push(h('span',{style:'width:28px;display:flex;justify-content:center'},h('button',{class:'ibtn','aria-label':'Schedule the work',title:'Schedule the work: plan it for a day or move it','aria-haspopup':'menu',onclick:function(e){openMove(t,e);}},whenIc(t))));
   if(k==='done')kids.push(h('span',{class:'cs muted',style:'width:92px;text-align:right'},t.doneAt?'Done '+dl(t.doneAt).replace(/^\w+ /,''):''));
   if(k==='arch'){
@@ -1225,7 +1230,7 @@ function wkCard(t,dayDate,small){
         ob?h('div',{class:'cs muted',style:'display:flex;align-items:center;gap:4px;margin-top:2px'},ic('target'),ob.title):null),
       h('span',{class:'wkicons'},h('button',{class:'ibtn',style:'width:22px;height:22px','aria-label':'Schedule the work',title:'Schedule the work','aria-haspopup':'menu',onclick:function(e){openMove(t,e);}},ic('calendar')))),
     h('div',{style:'display:flex;align-items:center;gap:6px;margin:6px 0 0 '+(small?'0':'26px')+';min-height:18px;position:relative'},
-      t.anchor?h('span',{class:'mono',style:'display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:3px;background:var(--surface-sunken);font-size:11px'},ic('clock'),anchorLabel(t.anchor)):null,
+      t.anchor?h('span',{class:'mono',style:'display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:3px;background:var(--surface-sunken);font-size:11px'},ic('clock'),lim(anchorLabel(t.anchor))):null,
       tg&&!tg.archived?h('span',{class:'tag blue',style:'padding:0 6px',title:tg.name},tagSvg(tg.icon,13)):null,
       t.repeat?h('span',{style:'display:inline-flex;color:var(--ink-muted)',title:repText(t)},ic('repeat')):null,
       t.deadline&&!t.done?h('span',{class:'cs',style:'color:var(--clay-ink)'},'Due '+shortDate(t.deadline)):null,
@@ -2167,8 +2172,8 @@ function objDetail(o){
       h('div',{},h('div',{class:'sec'},h('span',{class:'cap'},'Tasks'),h('span',{class:'rule'}),h('span',{class:'mono muted'},c[0]+' of '+c[1])),
         tl.map(function(t){var meta=t.deadline&&!t.done?'Due '+shortDate(t.deadline):t.done?'Done':ctxOf(t,kindOf(t));
           return h('div',{class:'row',style:'border-bottom:1px solid var(--hairline);min-height:36px;gap:8px'},h('button',{class:'cbx'+(t.done?' on':''),'aria-label':'Complete',onclick:function(){toggleTask(t.id);}}),
-            h('button',{class:'ttlbtn sm',style:'color:'+(t.done?'var(--ink-muted)':'var(--ink)')+';text-decoration:'+(t.done?'line-through':'none'),onclick:function(){ui.fromObj={task:t.id,obj:o.id};ui.objDetail=null;ui.detail=t.id;render();}},t.title),
-            h('span',{class:'cs',style:'white-space:nowrap;color:'+(t.deadline&&!t.done?'var(--clay-ink)':'var(--ink-muted)')},meta),
+            h('button',{class:'ttlbtn sm t2',title:t.title,style:'color:'+(t.done?'var(--ink-muted)':'var(--ink)')+';text-decoration:'+(t.done?'line-through':'none'),onclick:function(){ui.fromObj={task:t.id,obj:o.id};ui.objDetail=null;ui.detail=t.id;render();}},t.title),
+            h('span',{class:'cs',style:'white-space:nowrap;min-width:0;color:'+(t.deadline&&!t.done?'var(--clay-ink)':'var(--ink-muted)')},t.deadline&&!t.done?meta:lim(meta)),
             t.done?null:h('button',{class:'ibtn','aria-label':'Schedule the work',title:'Schedule the work: plan it for a day or move it','aria-haspopup':'menu',onclick:function(e){openMove(t,e);}},whenIc(t)));}),
         h('div',{style:'display:flex;align-items:center;gap:4px;margin-top:6px'},ic('plus'),addIn,h('button',{class:'btn q',style:'flex:none;height:28px;padding:0 8px',onmousedown:function(e){e.preventDefault();},onclick:function(){var v=addIn.value.trim();addIn.value='';addDialog('any',{obj:o.id,area:o.area,title:v});}},'Details')),
         h('div',{class:'cs muted',style:'margin:2px 0 0 22px'},'Press Enter or click away to add it to Any day this week. Esc cancels. Details sets everything at once.')),
