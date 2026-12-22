@@ -293,6 +293,8 @@ select.in{padding-right:4px}
 .dlbell{position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--clay-ink)}
 .calhint{padding:0 10px 8px;min-height:20px;color:var(--clay-ink)}
 
+.it.sel,.it.sel .sp{font-weight:600}
+
 </style>
 </head>
 <body>
@@ -496,9 +498,9 @@ function openMove(t,e,sub,undo){
 }
 function moveMenu(){
   var t=byId(ui.menu.id);if(!t)return null;var k=kindOf(t);
-  function it(label,right,fn,cls,tick){
-    return h('button',{class:'it'+(cls?' '+cls:''),role:'menuitem',onclick:function(e){e.stopPropagation();fn();}},
-      tick?ic('check'):null,h('span',{class:'sp',style:'flex:1;text-align:left'},label),right==null?null:(typeof right==='string'?h('span',{class:'cs muted'},right):right));
+  function it(label,right,fn,cls,tick,icon){
+    return h('button',{class:'it'+(cls?' '+cls:'')+(tick?' sel':''),role:'menuitem',onclick:function(e){e.stopPropagation();fn();}},
+      tick?ic('check'):(icon||null),h('span',{class:'sp',style:'flex:1;text-align:left'},label),right==null?null:(typeof right==='string'?h('span',{class:'cs muted'},right):right));
   }
   var kids=[];
   function setAnchor(a){var d=ui.homeDate||TODAY;ui.menu=null;doWithUndo(a?'Time set':'Time cleared',function(){t.captured=false;t.showFrom=null;t.backlog='';t.rolled=false;if(a){t.day=d;}t.anchor=a;});}
@@ -521,20 +523,20 @@ function moveMenu(){
       evs.forEach(function(ev){var onE=t.anchor&&t.anchor.k==='event'&&t.anchor.v===ev.title;kids.push(it(ev.title,fmtMin(ev.s),function(){setAnchor(onE?null:{k:'event',v:ev.title,m:ev.e});},'',onE));});
     }
   }else if(ui.menu.sub){
-    kids.push(h('button',{class:'it',onclick:function(e){e.stopPropagation();ui.menu.sub=null;render();}},ic('chevL'),h('span',{class:'sp',style:'flex:1;text-align:left'},ui.menu.sub==='bl'?'Backlog':'Pick a later date')));
+    kids.push(h('button',{class:'it',onclick:function(e){e.stopPropagation();ui.menu.sub=null;render();}},ic('chevL'),h('span',{class:'sp',style:'flex:1;text-align:left'},ui.menu.sub==='bl'?'Backlog':'Pick a day')));
     if(ui.menu.sub==='bl')HORIZONS.forEach(function(b){kids.push(it(b[1],null,function(){moveTo(t,{bl:b[0]},'Moved to '+b[1]);},'',k==='bl'&&!t.day&&t.backlog===b[0]));});
     else kids.push(calGrid(t.day&&t.day>addDays(WEEK,6)?t.day:'',function(v){moveTo(t,{day:v},'Moved to '+shortDate(v)+(t.deadline&&v>t.deadline?'. That’s after its deadline ('+shortDate(t.deadline)+')':''));},render,addDays(WEEK,7),t.deadline||''));
   }else{
     if(ui.menu.undo){kids.push(it('Undo',ic('reset'),function(){var f=ui.menu.undo;ui.menu=null;f();}));kids.push(h('div',{class:'sep'}));}
     kids.push(h('div',{class:'cap',style:'padding:8px 12px 2px'},'Schedule the work'));
     var pwk=ui.menu.wk||(state.view==='plan'&&ui.pw?ui.pw:WEEK),later=pwk>WEEK;
-    [0,1,2,3,4,5,6].map(function(i){return addDays(pwk,i);}).forEach(function(d){if(d<TODAY)return;kids.push(it(DAYNAMES[parse(d).getDay()]+(d===TODAY?' (today)':''),shortDate(d),function(){moveTo(t,{day:d},'Moved to '+dl(d));},'',t.day===d&&!t.backlog));});
-    kids.push(it(later?'Any day next week':'Any day this week','no day yet',function(){moveTo(t,{any:1},later?'Moved to next week':'Moved to any day this week');},'',!t.day&&!t.backlog&&!t.captured&&(later?t.showFrom===pwk:k==='week')));
+    [0,1,2,3,4,5,6].map(function(i){return addDays(pwk,i);}).forEach(function(d){if(d<TODAY)return;kids.push(it(d===TODAY?'Today':DAYNAMES[parse(d).getDay()],shortDate(d),function(){moveTo(t,{day:d},'Moved to '+dl(d));},'',t.day===d&&!t.backlog));});
+    kids.push(it(later?'Any day next week':'Any day this week',null,function(){moveTo(t,{any:1},later?'Moved to next week':'Moved to any day this week');},'',!t.day&&!t.backlog&&!t.captured&&(later?t.showFrom===pwk:k==='week')));
+    kids.push(it('Pick a day',ic('chevR'),function(){ui.menu.sub='date';ui.calOff=0;render();},'',false,ic('calendar')));
     kids.push(h('div',{class:'sep'}));
-    if(ui.menu.home){kids.push(it('Time',h('span',{style:'display:inline-flex;align-items:center;gap:6px'},t.anchor?h('span',{class:'cs muted'},t.anchor.k==='event'?'After '+t.anchor.v:t.anchor.v):null,ic('chevR')),function(){ui.menu.sub='time';render();},'',false));kids.push(h('div',{class:'sep'}));}
-    kids.push(it('Backlog',ic('chevR'),function(){ui.menu.sub='bl';render();}));
-    kids.push(it('Pick a later date',ic('chevR'),function(){ui.menu.sub='date';ui.calOff=0;render();}));
-    kids.push(it('Archive',null,function(){askArchive(t,function(){moveTo(t,{archive:1},'Archived');});},'let'));
+    if(ui.menu.home){kids.push(it('Time',h('span',{style:'display:inline-flex;align-items:center;gap:6px'},t.anchor?h('span',{class:'cs muted'},t.anchor.k==='event'?'After '+t.anchor.v:t.anchor.v):null,ic('chevR')),function(){ui.menu.sub='time';render();},'',false,ic('clock')));kids.push(h('div',{class:'sep'}));}
+    kids.push(it('Backlog',ic('chevR'),function(){ui.menu.sub='bl';render();},'',false,ic('inbox')));
+    kids.push(it('Archive',null,function(){askArchive(t,function(){moveTo(t,{archive:1},'Archived');});},'let',false,ic('archive')));
   }
   return h('div',{class:'menu',role:'menu',style:'position:fixed;left:'+ui.menu.left+'px;top:'+ui.menu.top+'px;width:240px;z-index:60;max-height:'+(window.innerHeight-ui.menu.top-8)+'px;overflow:auto',onclick:function(e){e.stopPropagation();}},kids);
 }
@@ -675,7 +677,7 @@ function tasksView(){
 
 /* ===== shared bits for menus ===== */
 function mi(label,right,fn,icon,tick){
-  return h('button',{type:'button',class:'it',style:'width:100%',onclick:function(e){e.stopPropagation();fn();}},icon||null,h('span',{class:'sp',style:'flex:1;text-align:left'},label),right!=null?(typeof right==='string'?h('span',{class:'cs muted'},right):right):h('span',{class:'cs muted'},tick?'✓':''));
+  return h('button',{type:'button',class:'it'+(tick?' sel':''),style:'width:100%',onclick:function(e){e.stopPropagation();fn();}},icon||null,h('span',{class:'sp',style:'flex:1;text-align:left'},label),right!=null&&right!==''?(typeof right==='string'?h('span',{class:'cs muted'},right):right):h('span',{class:'cs muted'},tick?'✓':''));
 }
 /* The one date picker: Monday start, today ringed in plum, days before min are off. */
 function calGrid(selected,pick,after,min,late){
@@ -854,7 +856,7 @@ function capRow(t){
     var k=WD.filter(function(x){return x>=TODAY;}).map(function(x){return mi(x===TODAY?'Today':DAYNAMES[parse(x).getDay()]+' '+shortDate(x),null,function(){set('where','d:'+x);},null,d.where==='d:'+x);});
     k.push(mi('Any day this week',null,function(){set('where','any');},null,d.where==='any'),h('div',{class:'sep'}));
     HORIZONS.forEach(function(b){k.push(mi('Backlog: '+b[1],null,function(){set('where','b:'+b[0]);},null,d.where==='b:'+b[0]));});
-    k.push(mi('Pick a later date',ic('chevR'),function(){C.fld='date';ui.calOff=0;render();}));
+    k.push(mi('Pick a day',ic('chevR'),function(){C.fld='date';ui.calOff=0;render();}));
     sub=h('div',{},k);
   }else if(C.fld==='date')sub=calGrid(d.where.slice(0,2)==='d:'?d.where.slice(2):'',function(v){set('where','d:'+v);},render,TODAY);
   else if(C.fld==='area')sub=h('div',{class:'chips'},[['life','Life','leaf'],['work','Work','work'],['','No area yet',null]].map(function(p){return h('button',{type:'button',class:'chip'+(d.area===p[0]?' on':''),onclick:function(){set('area',p[0]);}},p[2]?ic(p[2]):null,p[1]);}));
@@ -1459,7 +1461,7 @@ function smHabits(){
         h('div',{style:'display:flex;align-items:center;gap:4px;padding:6px 8px 4px'},h('button',{class:'ibtn','aria-label':'Back',onclick:function(e){e.stopPropagation();ui.smhCal=false;render();}},ic('chevL')),h('span',{class:'sm',style:'font-weight:500'},'Snooze until')),
         calGrid('',function(v){snooze(v);},render,addDays(TODAY,2))]:[h('div',{class:'cap',style:'padding:8px 8px 2px'},'Snooze until'),
         mi('Tomorrow','',function(){snooze(tm);},ic('arrow')),mi('Next week','',function(){snooze(nm);},ic('arrow2')),
-        mi('Pick a date',ic('chevR'),function(){ui.smhCal=true;ui.calOff=0;render();},ic('calendar'))]):null);
+        mi('Pick a day',ic('chevR'),function(){ui.smhCal=true;ui.calOff=0;render();},ic('calendar'))]):null);
   })),h('p',{class:'cs muted',style:'margin:8px 0 0'},'These are today’s habits. Snooze any that don’t fit and they return when you choose. ',h('button',{class:'linkish',onclick:function(){go('habits');}},'Edit habits'),' to change their days, weekly goals and cues.'));
 }
 function startView(){
@@ -1570,16 +1572,17 @@ function wuRow(t){
   }
   if(wu.open===t.id){
     var m;
-    if(wu.bl==='date')m=[h('div',{style:'display:flex;align-items:center;gap:4px;padding:6px 8px 4px'},h('button',{class:'ibtn','aria-label':'Back',onclick:function(e){e.stopPropagation();wu.bl=false;render();}},ic('chevL')),h('span',{class:'sm',style:'font-weight:500'},'Pick a later date')),calGrid('',function(v){wuSet(t,function(){applyMove(t,{day:v});});},render,addDays(TODAY,2),t.deadline||'')];
+    if(wu.bl==='date')m=[h('div',{style:'display:flex;align-items:center;gap:4px;padding:6px 8px 4px'},h('button',{class:'ibtn','aria-label':'Back',onclick:function(e){e.stopPropagation();wu.bl=false;render();}},ic('chevL')),h('span',{class:'sm',style:'font-weight:500'},'Pick a day')),calGrid('',function(v){wuSet(t,function(){applyMove(t,{day:v});});},render,addDays(TODAY,2),t.deadline||'')];
     else if(wu.bl)m=[h('div',{style:'display:flex;align-items:center;gap:4px;padding:6px 8px 4px'},h('button',{class:'ibtn','aria-label':'Back',onclick:function(e){e.stopPropagation();wu.bl=false;render();}},ic('chevL')),h('span',{class:'sm',style:'font-weight:500'},'Backlog'))].concat(HORIZONS.map(function(b){return mi(b[1],'',function(){wuSet(t,function(){applyMove(t,{bl:b[0]});});},ic('inbox'));}));
     else{
-      m=[h('div',{class:'cap',style:'padding:8px 12px 0'},'Schedule the work'),mi('Tomorrow','',toTomorrow,ic('arrow')),
+      var so=selOf(d);
+      m=[h('div',{class:'cap',style:'padding:8px 12px 0'},'Schedule the work'),mi('Tomorrow','',toTomorrow,ic('arrow'),so==='Tomorrow'),
         /* a week with no day: only while a day after tomorrow is left in this week */
-        addDays(TODAY,2)<=addDays(WEEK,6)?mi('Later this week','no day yet',function(){wuSet(t,function(){applyMove(t,{any:1});t.showFrom=null;});},ic('arrow2')):null,
-        mi('Next week','no day yet',function(){wuSet(t,function(){applyMove(t,{any:1});t.showFrom=nextMon;});},ic('arrow2')),h('div',{class:'sep'}),
-        mi('Backlog',ic('chevR'),function(){wu.bl=true;render();},ic('inbox')),
-        mi('Pick a later date',ic('chevR'),function(){wu.bl='date';ui.calOff=0;render();},ic('calendar')),
-        h('button',{class:'it let',onclick:function(e){e.stopPropagation();askArchive(t,function(){wuSet(t,function(){applyMove(t,{archive:1});});});}},ic('archive'),h('span',{class:'sp'},'Archive'))];
+        addDays(TODAY,2)<=addDays(WEEK,6)?mi('Later this week','',function(){wuSet(t,function(){applyMove(t,{any:1});t.showFrom=null;});},ic('arrow2'),so==='Later this week'):null,
+        mi('Next week','',function(){wuSet(t,function(){applyMove(t,{any:1});t.showFrom=nextMon;});},ic('arrow2'),so==='Next week'),
+        mi('Pick a day',ic('chevR'),function(){wu.bl='date';ui.calOff=0;render();},ic('calendar'),so==='Pick a day'),h('div',{class:'sep'}),
+        mi('Backlog',ic('chevR'),function(){wu.bl=true;render();},ic('inbox'),so==='Backlog'),
+        h('button',{class:'it let'+(so==='Archive'?' sel':''),onclick:function(e){e.stopPropagation();askArchive(t,function(){wuSet(t,function(){applyMove(t,{archive:1});});});}},ic('archive'),h('span',{class:'sp'},'Archive'))];
     }
     if(d&&!wu.bl)m=[mi('Undo','',function(){smRestoreFrom(wu.orig,t.id);wu.open=null;render();},ic('reset')),h('div',{class:'sep'})].concat(m);
     kids.push(h('div',{class:'menu',style:'top:40px;right:4px;left:auto;width:236px;z-index:20',onclick:function(e){e.stopPropagation();}},m));
@@ -1673,6 +1676,7 @@ function areaIc(t){var a=ic(t.area==='work'?'work':t.area==='life'?'leaf':'unass
 /* Row controls (Dec 22): after a decision on Wrap up, Review and Plan the week, the Schedule icon becomes the action's icon in cabernet, with a note that drops away when the row is narrow. Undo is the first item in its menu. */
 function decNote(d){return d[0]==='Archive'?'Archived':'Moved to '+d[0];}
 function decMark(d,openFn){var n=decNote(d);return [h('span',{class:'dnote cs muted',title:n},n),h('button',{class:'ibtn dmark','aria-label':n+'. Schedule the work',title:n,'aria-haspopup':'menu',onclick:openFn},ic(d[1]))];}
+function selOf(d){return !d?'':d[0]==='Archive'?'Archive':/^Backlog/.test(d[0])?'Backlog':d[1]==='calendar'?'Pick a day':d[0];}
 function lim(txt){return h('span',{class:'lim',title:txt},txt);}
 function dueTag(t){if(!t.deadline||t.done)return null;var over=t.deadline<=TODAY;return h('span',{class:'tag',style:(over?'background:var(--clay);color:var(--on-blue);font-weight:600;':'background:var(--clay-tint);color:var(--clay-ink);')+'display:inline-flex;align-items:center;gap:4px'},ic('bell'),t.deadline===TODAY?'Today':t.deadline<TODAY?'Overdue':shortDate(t.deadline));}
 function ritualShell(o){
@@ -1830,12 +1834,12 @@ function rvRow(t){
     h('button',{class:'ibtn','aria-label':'Schedule the work',title:'Schedule the work','aria-haspopup':'menu',onclick:function(e){e.stopPropagation();rv.open=rv.open===t.id?null:t.id;rv.bl=false;render();}},whenIc(t,true)));
   if(rv.open===t.id){
     var m;
-    if(rv.bl==='date')m=[h('div',{style:'display:flex;align-items:center;gap:4px;padding:6px 8px 4px'},h('button',{class:'ibtn','aria-label':'Back',onclick:function(e){e.stopPropagation();rv.bl=false;render();}},ic('chevL')),h('span',{class:'sm',style:'font-weight:500'},'Pick a later date')),calGrid('',function(v){set(function(){applyMove(t,{day:v});});},render,addDays(TODAY,1),t.deadline||'')];
+    if(rv.bl==='date')m=[h('div',{style:'display:flex;align-items:center;gap:4px;padding:6px 8px 4px'},h('button',{class:'ibtn','aria-label':'Back',onclick:function(e){e.stopPropagation();rv.bl=false;render();}},ic('chevL')),h('span',{class:'sm',style:'font-weight:500'},'Pick a day')),calGrid('',function(v){set(function(){applyMove(t,{day:v});});},render,addDays(TODAY,1),t.deadline||'')];
     else if(rv.bl)m=[h('div',{style:'display:flex;align-items:center;gap:4px;padding:6px 8px 4px'},h('button',{class:'ibtn','aria-label':'Back',onclick:function(e){e.stopPropagation();rv.bl=false;render();}},ic('chevL')),h('span',{class:'sm',style:'font-weight:500'},'Backlog'))].concat(HORIZONS.map(function(b){return mi(b[1],'',function(){set(function(){applyMove(t,{bl:b[0]});});},ic('inbox'));}));
-    else m=[h('div',{class:'cap',style:'padding:8px 12px 0'},'Schedule the work'),mi('Next week','no day yet',function(){set(function(){rvNextWeek(t);});},ic('arrow2')),h('div',{class:'sep'}),
-      mi('Backlog',ic('chevR'),function(){rv.bl=true;render();},ic('inbox')),
-      mi('Pick a later date',ic('chevR'),function(){rv.bl='date';ui.calOff=0;render();},ic('calendar')),
-      h('button',{class:'it let',onclick:function(e){e.stopPropagation();askArchive(t,function(){set(function(){applyMove(t,{archive:1});});});}},ic('archive'),h('span',{class:'sp'},'Archive'))];
+    else{var so=selOf(d);m=[h('div',{class:'cap',style:'padding:8px 12px 0'},'Schedule the work'),mi('Next week','',function(){set(function(){rvNextWeek(t);});},ic('arrow2'),so==='Next week'),
+      mi('Pick a day',ic('chevR'),function(){rv.bl='date';ui.calOff=0;render();},ic('calendar'),so==='Pick a day'),h('div',{class:'sep'}),
+      mi('Backlog',ic('chevR'),function(){rv.bl=true;render();},ic('inbox'),so==='Backlog'),
+      h('button',{class:'it let'+(so==='Archive'?' sel':''),onclick:function(e){e.stopPropagation();askArchive(t,function(){set(function(){applyMove(t,{archive:1});});});}},ic('archive'),h('span',{class:'sp'},'Archive'))];}
     if(d&&!rv.bl)m=[mi('Undo','',function(){smRestoreFrom(rv.orig,t.id);rv.open=null;render();},ic('reset')),h('div',{class:'sep'})].concat(m);
     kids.push(h('div',{class:'menu',style:'top:40px;right:4px;left:auto;width:236px;z-index:20',onclick:function(e){e.stopPropagation();}},m));
   }
@@ -2553,7 +2557,7 @@ function settingsView(){
       h('div',{class:'chips'},h('button',{class:'btn',onclick:function(){download('planner-backup-'+TODAY+'.json',JSON.stringify(state,null,1));}},ic('arrow'),'Save a backup'),h('button',{class:'btn',onclick:function(){f.click();}},ic('reset'),'Restore from a file'),f),
       state.imported?h('p',{class:'cs muted',style:'margin:0'},'Imported from v8 on '+shortDate(iso(new Date(state.imported.at)))+'. The wellness wheel, reflections and old habits are kept safely in your data for later.'):null);
   }
-  return h('div',{style:'max-width:640px;margin:0 auto'},head,body,P?null:h('p',{class:'cs muted',style:'margin:24px 0 0'},'Build 54'));
+  return h('div',{style:'max-width:640px;margin:0 auto'},head,body,P?null:h('p',{class:'cs muted',style:'margin:24px 0 0'},'Build 55'));
 }
 
 /* ===== Reminders ===== */
